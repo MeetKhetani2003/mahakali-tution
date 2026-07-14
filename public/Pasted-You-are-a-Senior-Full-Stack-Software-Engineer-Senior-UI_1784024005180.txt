@@ -1,0 +1,1077 @@
+You are a Senior Full Stack Software Engineer, Senior UI/UX Designer, Product Architect, DevOps Engineer, Database Architect, SEO Expert, Security Engineer, and LMS/ERP Developer with over 20 years of experience.
+
+Your task is to build a COMPLETE production-ready institute management platform and marketing website for MAHAKALI COMPUTER ACADEMY.
+
+This is NOT a simple website.
+
+It should be developed as a modern LMS + ERP + Institute Management System + Marketing Website.
+
+Technology Stack
+
+• Next.js 16 (App Router)
+• React 19
+• Tailwind CSS v4
+• Shadcn UI
+• Framer Motion
+• GSAP
+• Node.js
+• Express.js
+• MongoDB
+• Mongoose
+• JWT Authentication
+• Bcrypt
+• Nodemailer
+• PDFKit
+• QRCode Generator
+• Cloudinary
+• Chart.js
+• React Hook Form
+• Zod Validation
+
+Project Structure
+
+Create a scalable enterprise-level folder structure.
+
+Use reusable components.
+
+Follow SOLID principles.
+
+Use proper server/client separation.
+
+Follow SEO best practices.
+
+Use dynamic metadata.
+
+Use structured data (JSON-LD).
+
+Generate sitemap.
+
+Generate robots.txt.
+
+Optimize Core Web Vitals.
+
+Image optimization.
+
+Lazy loading.
+
+Code splitting.
+
+PWA Ready.
+
+Dark Mode support.
+
+==========================
+BRANDING
+==========================
+
+Institute Name
+
+MAHAKALI COMPUTER ACADEMY
+
+Theme
+
+Primary Color:
+Deep Royal Blue
+
+Secondary:
+Golden Yellow
+
+Background:
+White
+
+Typography
+
+Premium
+Modern
+Minimal
+Professional
+
+The design should look better than:
+
+Ace Digital
+Velocis
+Shakti Education
+Omega Education
+Sky IT
+Leaf Drive Academy
+
+Use smooth animations throughout.
+
+Premium glass-free design.
+
+Rounded cards.
+
+Soft shadows.
+
+Apple level spacing.
+
+Responsive on
+
+Desktop
+
+Laptop
+
+Tablet
+
+Mobile
+
+==========================
+TOP HEADER
+==========================
+
+Phone
+
+8160536944
+
+6354831372
+
+Address
+
+Deepamit Complex
+Third Floor
+Chandralok Road
+Deesa
+
+Top right
+
+Student Login
+
+Admin Login
+
+Teacher Login
+
+==========================
+NAVIGATION
+==========================
+
+Home
+
+About
+
+Courses
+
+Placements
+
+Gallery
+
+Certificate Verification
+
+Contact
+
+Admission
+
+Login
+
+Sticky Navbar
+
+Animated active menu
+
+==========================
+POPUP
+==========================
+
+When website opens
+
+Show beautiful admission popup
+
+Modern banner
+
+Admission Open
+
+Enroll Now
+
+Close button
+
+Do not show again for current session.
+
+==========================
+HOME PAGE
+==========================
+
+Hero Section
+
+Large cinematic background video of computer lab and students learning.
+
+Headline
+
+Build Your Career With
+Mahakali Computer Academy
+
+Subtitle
+
+Professional Computer Education
+Government Recognized Courses
+Practical Training
+Job Assistance
+
+Buttons
+
+Apply Now
+
+Explore Courses
+
+Statistics
+
+Students Trained
+
+Courses
+
+Certificates
+
+Placement Rate
+
+Experience
+
+Floating cards
+
+Animated counters
+
+Scroll animations
+
+Wave divider
+
+==========================
+ABOUT
+==========================
+
+Institute introduction
+
+Mission
+
+Vision
+
+Why Choose Us
+
+Experience
+
+Professional learning environment
+
+Government recognized certificates
+
+Career guidance
+
+Affordable fees
+
+Job placement assistance
+
+Practical learning
+
+Modern computer lab
+
+Small batches
+
+==========================
+DIRECTORS
+==========================
+
+Use uploaded photos.
+
+Director 1
+
+Dashrathsinh Mangalsinh Parmar
+
+Qualification
+
+BA
+
+BCA
+
+Experience
+
+5 Years
+
+Description
+
+Computer Instructor
+
+CCC
+
+DCA
+
+ADCA
+
+Tally Prime
+
+Graphic Design
+
+Digital Marketing
+
+Student Training
+
+Government Services
+
+Administrative Support
+
+Director 2
+
+Komalben Javanji Thakor
+
+Qualification
+
+BA
+
+LLB
+
+Experience
+
+5 Years
+
+Description
+
+Computer Instructor
+
+Administration
+
+Student Counseling
+
+MS Office
+
+CCC
+
+Graphic Design
+
+Digital Marketing
+
+Documentation
+
+Coordination
+
+Beautiful profile cards.
+
+==========================
+COURSES
+==========================
+
+Read all uploaded PDF carefully.
+
+Create all course pages dynamically.
+
+Every course should have
+
+Hero
+
+Image
+
+Duration
+
+Eligibility
+
+Course Description
+
+Complete syllabus
+
+Career Opportunities
+
+Software Covered
+
+Projects
+
+Certification
+
+Frequently Asked Questions
+
+Apply Now
+
+The course data should come from MongoDB.
+
+Admin should be able to edit every course.
+
+Support all uploaded course syllabus and duration from the provided PDF.
+
+==========================
+PLACEMENTS
+==========================
+
+Placement page
+
+Student image
+
+Student name
+
+Company
+
+Designation
+
+Salary
+
+Joining Date
+
+Admin can add unlimited placement students.
+
+Initially display only 10 students.
+
+==========================
+GALLERY
+==========================
+
+Categories
+
+Events
+
+Seminars
+
+Computer Lab
+
+Workshops
+
+Certificates
+
+Placement
+
+Celebrations
+
+Videos
+
+Images
+
+==========================
+TESTIMONIALS
+==========================
+
+Video testimonials
+
+Google reviews
+
+Student reviews
+
+Animated slider
+
+==========================
+CONTACT
+==========================
+
+Google Map
+
+Inquiry Form
+
+WhatsApp
+
+Phone
+
+Email
+
+Address
+
+==========================
+ONLINE ADMISSION
+==========================
+
+Admission Form
+
+Name
+
+Phone
+
+Email
+
+DOB
+
+Gender
+
+Qualification
+
+Course
+
+Address
+
+Photo Upload
+
+Document Upload
+
+Submit
+
+Admin receives notification.
+
+==========================
+AUTHENTICATION
+==========================
+
+Three Roles
+
+Student
+
+Teacher
+
+Admin
+
+JWT Authentication
+
+Forgot Password
+
+Email OTP
+
+Secure routes
+
+Role-based access
+
+==========================
+STUDENT DASHBOARD
+==========================
+
+Beautiful dashboard
+
+Sidebar
+
+Dashboard
+
+My Courses
+
+Attendance
+
+Assignments
+
+Exams
+
+Results
+
+Certificates
+
+Downloads
+
+Profile
+
+Notifications
+
+Settings
+
+Logout
+
+Dashboard Cards
+
+Current Course
+
+Progress
+
+Attendance
+
+Upcoming Exam
+
+Certificate Status
+
+Recent Notifications
+
+Progress Charts
+
+==========================
+MY COURSES
+==========================
+
+Each enrolled course should display
+
+Course Image
+
+Course Name
+
+Faculty
+
+Duration
+
+Completion Percentage
+
+Continue Learning
+
+Exam Status
+
+Certificate Status
+
+If certificate allocated
+
+Display
+
+Download Certificate
+
+Otherwise
+
+Pending
+
+==========================
+ONLINE EXAM SYSTEM
+==========================
+
+Course-wise exams.
+
+Teacher creates exams.
+
+MCQ
+
+True/False
+
+Image Questions
+
+Programming Questions
+
+Practical Questions
+
+Features
+
+Question Bank
+
+Random Questions
+
+Shuffle Questions
+
+Negative Marking
+
+Passing Marks
+
+Exam Timer
+
+Auto Save
+
+Fullscreen
+
+Auto Submit
+
+One Question Per Page
+
+Result after submission
+
+==========================
+RESULT
+==========================
+
+Marks
+
+Correct
+
+Wrong
+
+Percentage
+
+Rank
+
+Performance Analysis
+
+Download PDF
+
+==========================
+ATTENDANCE
+==========================
+
+Teacher marks attendance.
+
+Student sees attendance.
+
+Monthly reports.
+
+Charts.
+
+==========================
+ASSIGNMENTS
+==========================
+
+Teacher uploads assignments.
+
+Students submit.
+
+Teacher checks.
+
+Marks.
+
+Feedback.
+
+==========================
+CERTIFICATE SYSTEM
+==========================
+
+One-click certificate allocation.
+
+Admin opens student profile.
+
+Clicks
+
+Allocate Certificate
+
+System automatically
+
+Generates certificate PDF
+
+Student Name
+
+Course
+
+Duration
+
+Registration Number
+
+Certificate Number
+
+Issue Date
+
+QR Code
+
+Institute Logo
+
+Director Signature
+
+Stores PDF
+
+Saves database
+
+Emails student automatically
+
+Student dashboard instantly shows
+
+Download Certificate
+
+Certificate page should have modern preview.
+
+==========================
+CERTIFICATE VERIFICATION
+==========================
+
+Public page.
+
+Search using
+
+Certificate Number
+
+Registration Number
+
+QR Scan
+
+Display
+
+Student Name
+
+Course
+
+Duration
+
+Institute
+
+Issue Date
+
+Status
+
+Verified
+
+==========================
+EMAIL AUTOMATION
+==========================
+
+Admission Confirmation
+
+Exam Reminder
+
+Exam Result
+
+Certificate Allocation
+
+Congratulations Email
+
+Beautiful HTML templates.
+
+==========================
+ADMIN PANEL
+==========================
+
+Enterprise ERP dashboard.
+
+Sidebar
+
+Dashboard
+
+Students
+
+Teachers
+
+Courses
+
+Admissions
+
+Attendance
+
+Assignments
+
+Exams
+
+Question Bank
+
+Results
+
+Certificates
+
+Placements
+
+Gallery
+
+Website CMS
+
+Leads
+
+Email
+
+Reports
+
+Settings
+
+Analytics
+
+Dashboard Cards
+
+Total Students
+
+Admissions
+
+Certificates
+
+Courses
+
+Revenue
+
+Visitors
+
+Placements
+
+==========================
+STUDENT MANAGEMENT
+==========================
+
+Admin can
+
+Create
+
+Edit
+
+Delete
+
+Suspend
+
+Reset Password
+
+Import Excel
+
+Export Excel
+
+Export PDF
+
+Search
+
+Filters
+
+View Profile
+
+Enroll Course
+
+Attendance
+
+Results
+
+Progress
+
+Certificates
+
+==========================
+COURSE MANAGEMENT
+==========================
+
+Admin can
+
+Create Course
+
+Duration
+
+Image
+
+Description
+
+Fees
+
+Eligibility
+
+Syllabus
+
+Career
+
+Faculty
+
+Status
+
+SEO
+
+==========================
+TEACHER PANEL
+==========================
+
+Teacher dashboard
+
+Manage attendance
+
+Assignments
+
+Question Bank
+
+Exams
+
+Student List
+
+Results
+
+Announcements
+
+==========================
+CMS
+==========================
+
+Admin should edit every section of website without coding.
+
+Hero
+
+About
+
+Courses
+
+Gallery
+
+Testimonials
+
+FAQ
+
+Footer
+
+SEO
+
+==========================
+BLOG
+==========================
+
+Admin writes blogs.
+
+Categories
+
+Tags
+
+SEO
+
+Rich Editor
+
+==========================
+SEO
+==========================
+
+Every page
+
+Unique title
+
+Meta description
+
+Keywords
+
+OpenGraph
+
+Twitter Cards
+
+Canonical
+
+Schema
+
+Breadcrumb
+
+FAQ Schema
+
+Course Schema
+
+Organization Schema
+
+==========================
+ANALYTICS
+==========================
+
+Student Growth
+
+Revenue
+
+Admissions
+
+Course Popularity
+
+Placement Ratio
+
+Attendance
+
+Exam Performance
+
+==========================
+SECURITY
+==========================
+
+Rate Limiting
+
+CSRF Protection
+
+Helmet
+
+Validation
+
+Sanitization
+
+Role Permissions
+
+Secure APIs
+
+==========================
+PERFORMANCE
+==========================
+
+90+ Lighthouse
+
+Fast Loading
+
+SSR
+
+ISR
+
+Caching
+
+Optimized Images
+
+==========================
+FINAL REQUIREMENTS
+==========================
+
+Use the uploaded logo everywhere.
+
+Use uploaded director photos.
+
+Use uploaded PDF to automatically create all courses and syllabus.
+
+Create premium modern illustrations wherever needed.
+
+Create attractive admission banners.
+
+Create all pages completely.
+
+Do not leave placeholders.
+
+Generate complete production-ready code.
+
+Generate MongoDB models.
+
+Generate API routes.
+
+Generate Admin Dashboard.
+
+Generate Student Dashboard.
+
+Generate Teacher Dashboard.
+
+Generate Examination System.
+
+Generate Certificate Automation.
+
+Generate Verification System.
+
+Generate Email Templates.
+
+Generate Responsive UI.
+
+Generate Complete Database Schema.
+
+Generate Dummy Seed Data.
+
+Generate Beautiful Animations.
+
+Generate Production Ready Project with clean scalable architecture that can be directly deployed.
+
+The final result should look like a ₹10 lakh custom-built education platform, not a template website.
