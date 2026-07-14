@@ -21,10 +21,10 @@ export async function POST(req: Request) {
     const buffer = Buffer.from(await file.arrayBuffer());
     const stream = Readable.from(buffer);
 
-    return new Promise((resolve, reject) => {
+    return new Promise<NextResponse>((resolve, reject) => {
       const uploadStream = bucket.openUploadStream(file.name, {
         contentType: file.type,
-      });
+      } as any);
 
       stream.pipe(uploadStream)
         .on('error', (error) => {

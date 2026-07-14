@@ -4,9 +4,10 @@ import { MongoClient, GridFSBucket, ObjectId } from 'mongodb';
 const uri = process.env.MONGODB_URI as string;
 const client = new MongoClient(uri);
 
-export async function GET(req: Request, { params }: { params: { id: string } }) {
+export async function GET(req: Request, context: any) {
   try {
-    const id = params.id;
+    const resolvedParams = await context.params;
+    const id = resolvedParams.id;
     if (!id || !ObjectId.isValid(id)) {
       return new NextResponse('Invalid Image ID', { status: 400 });
     }
@@ -35,7 +36,7 @@ export async function GET(req: Request, { params }: { params: { id: string } }) 
 
     return new NextResponse(readable, {
       headers: {
-        'Content-Type': file.contentType || 'image/jpeg',
+        'Content-Type': (file as any).contentType || 'image/jpeg',
         'Cache-Control': 'public, max-age=31536000, immutable',
       }
     });

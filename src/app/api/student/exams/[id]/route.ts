@@ -3,14 +3,15 @@ import { prisma } from '@/lib/prisma';
 import { getServerSession } from 'next-auth';
 import { authOptions } from '../../../auth/[...nextauth]/route';
 
-export async function GET(req: Request, { params }: { params: { id: string } }) {
+export async function GET(req: Request, context: any) {
   try {
+    const resolvedParams = await context.params;
     const session = await getServerSession(authOptions);
     if (!session || (session.user as any).role !== 'student') {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
 
-    const examId = params.id;
+    const examId = resolvedParams.id;
     const userId = (session.user as any).id;
 
     const exam = await prisma.exam.findUnique({
