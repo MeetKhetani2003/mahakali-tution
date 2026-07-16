@@ -22,6 +22,34 @@ export async function PUT(req: Request, context: any) {
       }
     });
 
+    // If marked as enrolled, try to auto-enroll if user exists
+    if (status === 'enrolled' && admission.email && admission.courseId) {
+      const user = await prisma.user.findUnique({
+        where: { email: admission.email }
+      });
+      
+      if (user) {
+        // Create enrollment if it doesn't exist
+        const existingEnrollment = await prisma.enrollment.findUnique({
+          where: {
+            userId_courseId: {
+              userId: user.id,
+              courseId: admission.courseId
+            }
+          }
+        });
+
+        if (!existingEnrollment) {
+          await prisma.enrollment.create({
+            data: {
+              userId: user.id,
+              courseId: admission.courseId
+            }
+          });
+        }
+      }
+    }
+
     return NextResponse.json(admission);
   } catch (error) {
     console.error('Failed to update admission:', error);

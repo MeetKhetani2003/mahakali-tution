@@ -13,7 +13,6 @@ const navItems = [
   { label: 'Courses', href: '/courses' },
   { label: 'Placements', href: '/placements' },
   { label: 'Gallery', href: '/gallery' },
-  { label: 'Verify', href: '/verify' },
   { label: 'Blog', href: '/blog' },
   { label: 'Contact', href: '/contact' },
 ];
@@ -41,12 +40,12 @@ export function Navbar() {
         <Link href="/" className="flex items-center gap-3 group">
           <img 
             src={logoPath} 
-            alt="Mahakali Computer Academy Logo" 
+            alt="Mahakali Education and Charitable Trust Logo" 
             className="h-12 w-auto object-contain transition-transform group-hover:scale-105"
           />
           <div className="flex flex-col">
             <span className="text-primary font-heading font-bold text-lg md:text-xl leading-tight">MAHAKALI</span>
-            <span className="text-muted-foreground text-xs md:text-sm font-semibold tracking-wide uppercase">Computer Academy</span>
+            <span className="text-muted-foreground text-xs md:text-sm font-semibold tracking-wide uppercase">Education and Charitable Trust</span>
           </div>
         </Link>
 

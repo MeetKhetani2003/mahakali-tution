@@ -30,3 +30,34 @@ export async function GET(req: Request) {
     return NextResponse.json({ error: 'Internal Server Error' }, { status: 500 });
   }
 }
+
+export async function POST(req: Request) {
+  try {
+    const session = await getServerSession(authOptions);
+    if (!session || (session.user as any).role !== 'admin') {
+      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+    }
+
+    const data = await req.json();
+    
+    if (!data.name || !data.phone) {
+      return NextResponse.json({ error: 'Name and Phone are required' }, { status: 400 });
+    }
+
+    const admission = await prisma.admission.create({
+      data: {
+        name: data.name,
+        email: data.email || null,
+        phone: data.phone,
+        courseId: data.courseId || null,
+        notes: data.notes || null,
+        status: data.status || 'pending',
+      }
+    });
+
+    return NextResponse.json(admission, { status: 201 });
+  } catch (error) {
+    console.error('Failed to create admission:', error);
+    return NextResponse.json({ error: 'Internal Server Error' }, { status: 500 });
+  }
+}

@@ -20,6 +20,25 @@ export default function AdminAdmissions() {
   const [newStatus, setNewStatus] = useState<string>('');
   const [isUpdating, setIsUpdating] = useState(false);
 
+  // New Admission State
+  const [addModalOpen, setAddModalOpen] = useState(false);
+  const [newAdm, setNewAdm] = useState({ name: '', email: '', phone: '', courseId: 'all', notes: '' });
+  const [courses, setCourses] = useState<any[]>([]);
+
+  const fetchCourses = async () => {
+    try {
+      const res = await fetch('/api/courses');
+      const data = await res.json();
+      if (Array.isArray(data)) setCourses(data);
+    } catch (e) {
+      console.error(e);
+    }
+  };
+
+  useEffect(() => {
+    fetchCourses();
+  }, []);
+
   const fetchAdmissions = async () => {
     setIsLoading(true);
     try {
@@ -52,6 +71,39 @@ export default function AdminAdmissions() {
         fetchAdmissions();
       } else {
         toast({ title: "Failed to update", variant: "destructive" });
+      }
+    } catch (e) {
+      toast({ title: "Error", variant: "destructive" });
+    }
+    setIsUpdating(false);
+  };
+
+  const handleAddAdmission = async () => {
+    if (!newAdm.name || !newAdm.phone) {
+      toast({ title: "Validation Error", description: "Name and Phone are required", variant: "destructive" });
+      return;
+    }
+    
+    setIsUpdating(true);
+    try {
+      const payload = {
+        ...newAdm,
+        courseId: newAdm.courseId === 'all' ? null : newAdm.courseId
+      };
+      
+      const res = await fetch('/api/admin/admissions', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+      
+      if (res.ok) {
+        toast({ title: "Admission Created" });
+        setAddModalOpen(false);
+        setNewAdm({ name: '', email: '', phone: '', courseId: 'all', notes: '' });
+        fetchAdmissions();
+      } else {
+        toast({ title: "Failed to create", variant: "destructive" });
       }
     } catch (e) {
       toast({ title: "Error", variant: "destructive" });
@@ -116,6 +168,10 @@ export default function AdminAdmissions() {
             <SelectItem value="rejected">Rejected</SelectItem>
           </SelectContent>
         </Select>
+
+        <Button onClick={() => setAddModalOpen(true)} className="w-full sm:w-auto">
+          <UserPlus className="w-4 h-4 mr-2" /> New Admission
+        </Button>
       </div>
 
       <div className="bg-white rounded-xl shadow-sm border border-border p-6">
@@ -247,6 +303,79 @@ export default function AdminAdmissions() {
               </div>
             </div>
           )}
+        </DialogContent>
+      </Dialog>
+
+      <Dialog open={addModalOpen} onOpenChange={setAddModalOpen}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Add New Admission</DialogTitle>
+          </DialogHeader>
+          
+          <div className="space-y-4 pt-4">
+            <div>
+              <label className="text-sm font-semibold mb-1 block">Full Name *</label>
+              <input 
+                type="text" 
+                className="w-full px-3 py-2 border border-border rounded-md"
+                value={newAdm.name}
+                onChange={(e) => setNewAdm({...newAdm, name: e.target.value})}
+              />
+            </div>
+            
+            <div>
+              <label className="text-sm font-semibold mb-1 block">Phone Number *</label>
+              <input 
+                type="tel" 
+                className="w-full px-3 py-2 border border-border rounded-md"
+                value={newAdm.phone}
+                onChange={(e) => setNewAdm({...newAdm, phone: e.target.value})}
+              />
+            </div>
+            
+            <div>
+              <label className="text-sm font-semibold mb-1 block">Email (Optional)</label>
+              <input 
+                type="email" 
+                className="w-full px-3 py-2 border border-border rounded-md"
+                value={newAdm.email}
+                onChange={(e) => setNewAdm({...newAdm, email: e.target.value})}
+              />
+            </div>
+            
+            <div>
+              <label className="text-sm font-semibold mb-1 block">Course Interest</label>
+              <Select value={newAdm.courseId} onValueChange={(val) => setNewAdm({...newAdm, courseId: val})}>
+                <SelectTrigger>
+                  <SelectValue placeholder="Select Course" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="all">General Inquiry (No specific course)</SelectItem>
+                  {courses.map(c => (
+                    <SelectItem key={c.id} value={c.id}>{c.name}</SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+            
+            <div>
+              <label className="text-sm font-semibold mb-1 block">Notes</label>
+              <Textarea 
+                value={newAdm.notes} 
+                onChange={(e) => setNewAdm({...newAdm, notes: e.target.value})}
+                placeholder="Any initial notes?"
+                rows={3}
+              />
+            </div>
+
+            <div className="flex justify-end gap-2 pt-4 border-t border-border mt-4">
+              <Button variant="outline" onClick={() => setAddModalOpen(false)}>Cancel</Button>
+              <Button onClick={handleAddAdmission} disabled={isUpdating}>
+                {isUpdating ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : null}
+                Create Admission
+              </Button>
+            </div>
+          </div>
         </DialogContent>
       </Dialog>
     </div>

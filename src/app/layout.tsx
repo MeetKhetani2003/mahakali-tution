@@ -9,8 +9,8 @@ const inter = Inter({ subsets: ["latin"], variable: "--app-font-sans" });
 const poppins = Poppins({ weight: ["600", "700", "800"], subsets: ["latin"], variable: "--font-heading" });
 
 export const metadata: Metadata = {
-  title: "Mahakali Computer Academy",
-  description: "A unit of Mahakali Education and Charitable Trust",
+  title: "Mahakali Education and Charitable Trust",
+  description: "Empowering students with digital skills since 2025",
 };
 
 export default function RootLayout({

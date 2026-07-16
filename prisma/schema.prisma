@@ -44,9 +44,13 @@ model User {
   accounts      Account[]
   sessions      Session[]
   enrollments   Enrollment[]
-    teaching      TeacherAssignment[]
+  teaching      TeacherAssignment[]
   examResults   ExamResult[]
   assignmentSubmissions AssignmentSubmission[]
+  feePayments   FeePayment[]
+  marksheets    Marksheet[]
+  certificates  CertificateRecord[]
+  certificateRequests CertificateRequest[]
   createdAt     DateTime     @default(now())
   updatedAt     DateTime     @updatedAt
 }
@@ -75,6 +79,10 @@ model Course {
   exams       Exam[]
   assignments Assignment[]
   admissions  Admission[]
+  feePayments FeePayment[]
+  marksheets  Marksheet[]
+  certificates CertificateRecord[]
+  certificateRequests CertificateRequest[]
   createdAt   DateTime     @default(now())
   updatedAt   DateTime     @updatedAt
 }
@@ -90,7 +98,8 @@ model Admission {
   notes     String?
   createdAt DateTime @default(now())
 
-  course    Course?  @relation(fields: [courseId], references: [id], onDelete: SetNull)
+  course      Course?      @relation(fields: [courseId], references: [id], onDelete: SetNull)
+  feePayments FeePayment[]
 }
 
 model Enrollment {
@@ -199,4 +208,82 @@ model AssignmentSubmission {
   user         User       @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@unique([assignmentId, userId])
+}
+
+model Review {
+  id         String   @id @default(auto()) @map("_id") @db.ObjectId
+  name       String
+  course     String?
+  rating     Int      @default(5)
+  message    String
+  isApproved Boolean  @default(true)
+  createdAt  DateTime @default(now())
+}
+
+model FeePayment {
+  id            String   @id @default(auto()) @map("_id") @db.ObjectId
+  userId        String?  @db.ObjectId
+  admissionId   String?  @db.ObjectId
+  courseId      String   @db.ObjectId
+  amount        Float
+  paymentMethod String   @default("cash")
+  paymentDate   DateTime @default(now())
+  receiptNumber String?  @unique
+  status        String   @default("completed")
+  notes         String?
+  createdAt     DateTime @default(now())
+  
+  user          User?      @relation(fields: [userId], references: [id], onDelete: SetNull)
+  admission     Admission? @relation(fields: [admissionId], references: [id], onDelete: SetNull)
+  course        Course     @relation(fields: [courseId], references: [id], onDelete: Restrict)
+}
+
+model Marksheet {
+  id            String   @id @default(auto()) @map("_id") @db.ObjectId
+  userId        String?  @db.ObjectId
+  studentName   String?
+  courseId      String   @db.ObjectId
+  rollNumber    String
+  subjects      Json     // Array of { description, totalMarks, obtainedMarks }
+  totalMarks    Int
+  obtainedMarks Int
+  grade         String
+  createdAt     DateTime @default(now())
+
+  user          User?    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  course        Course   @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  certificates  CertificateRecord[]
+}
+
+model CertificateRecord {
+  id             String   @id @default(auto()) @map("_id") @db.ObjectId
+  userId         String?  @db.ObjectId
+  studentName    String?
+  courseId       String   @db.ObjectId
+  marksheetId    String?  @db.ObjectId
+  serialNo       String
+  registrationNo String
+  duration       String
+  startDate      DateTime
+  endDate        DateTime
+  issueDate      DateTime
+  grade          String
+  createdAt      DateTime @default(now())
+
+  user           User?      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  course         Course     @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  marksheet      Marksheet? @relation(fields: [marksheetId], references: [id], onDelete: SetNull)
+}
+
+model CertificateRequest {
+  id          String   @id @default(auto()) @map("_id") @db.ObjectId
+  userId      String   @db.ObjectId
+  courseId    String   @db.ObjectId
+  reason      String?
+  status      String   @default("pending") // pending | approved | rejected
+  adminNote   String?
+  createdAt   DateTime @default(now())
+
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  course      Course   @relation(fields: [courseId], references: [id], onDelete: Cascade)
 }

@@ -16,17 +16,26 @@ export function Footer() {
               <img src={logoPath} alt="Logo" className="w-12 h-12 object-contain bg-white rounded-lg p-1" />
               <div>
                 <h3 className="font-heading font-bold text-lg leading-none">MAHAKALI</h3>
-                <span className="text-xs text-secondary font-semibold uppercase tracking-wider">Computer Academy</span>
+                <span className="text-xs text-secondary font-semibold uppercase tracking-wider">Education and Charitable Trust</span>
               </div>
             </div>
             <p className="text-sidebar-foreground/80 text-sm leading-relaxed mt-4">
               Empowering students in Deesa with practical, job-oriented computer education. Government recognized courses with a 95% placement rate.
             </p>
             <div className="flex gap-3 pt-2">
-              <a href="#" className="w-8 h-8 rounded-full bg-white/10 flex items-center justify-center hover:bg-secondary hover:text-secondary-foreground transition-colors"><Facebook className="w-4 h-4" /></a>
-              <a href="#" className="w-8 h-8 rounded-full bg-white/10 flex items-center justify-center hover:bg-secondary hover:text-secondary-foreground transition-colors"><Twitter className="w-4 h-4" /></a>
-              <a href="#" className="w-8 h-8 rounded-full bg-white/10 flex items-center justify-center hover:bg-secondary hover:text-secondary-foreground transition-colors"><Instagram className="w-4 h-4" /></a>
-              <a href="#" className="w-8 h-8 rounded-full bg-white/10 flex items-center justify-center hover:bg-secondary hover:text-secondary-foreground transition-colors"><Linkedin className="w-4 h-4" /></a>
+              <a href="#" target="_blank" rel="noopener noreferrer" className="w-8 h-8 rounded-full bg-white/10 flex items-center justify-center hover:bg-secondary hover:text-secondary-foreground transition-colors"><Facebook className="w-4 h-4" /></a>
+              <a href="#" target="_blank" rel="noopener noreferrer" className="w-8 h-8 rounded-full bg-white/10 flex items-center justify-center hover:bg-secondary hover:text-secondary-foreground transition-colors"><Twitter className="w-4 h-4" /></a>
+              <a 
+                href="https://www.instagram.com/Mahakalicomputerclasses" 
+                target="_blank" 
+                rel="noopener noreferrer" 
+                title="Follow us on Instagram"
+                className="w-8 h-8 rounded-full bg-white/10 flex items-center justify-center transition-all hover:scale-110"
+                style={{ background: 'linear-gradient(135deg, #f09433 0%, #e6683c 25%, #dc2743 50%, #cc2366 75%, #bc1888 100%)' }}
+              >
+                <Instagram className="w-4 h-4 text-white" />
+              </a>
+              <a href="#" target="_blank" rel="noopener noreferrer" className="w-8 h-8 rounded-full bg-white/10 flex items-center justify-center hover:bg-secondary hover:text-secondary-foreground transition-colors"><Linkedin className="w-4 h-4" /></a>
             </div>
           </div>
 
@@ -40,7 +49,6 @@ export function Footer() {
                 { label: 'About Us', href: '/about' },
                 { label: 'All Courses', href: '/courses' },
                 { label: 'Student Placements', href: '/placements' },
-                { label: 'Certificate Verification', href: '/verify' },
                 { label: 'Photo Gallery', href: '/gallery' },
                 { label: 'Contact Us', href: '/contact' }
               ].map((link) => (
@@ -100,7 +108,7 @@ export function Footer() {
         </div>
 
         <div className="border-t border-white/10 pt-6 flex flex-col md:flex-row justify-between items-center gap-4 text-xs text-sidebar-foreground/60">
-          <p>© {new Date().getFullYear()} Mahakali Computer Academy. All Rights Reserved.</p>
+          <p>© {new Date().getFullYear()} Mahakali Education and Charitable Trust. All Rights Reserved.</p>
           <div className="flex gap-4">
             <Link href="#" className="hover:text-white transition-colors">Privacy Policy</Link>
             <Link href="#" className="hover:text-white transition-colors">Terms of Service</Link>

@@ -45,6 +45,30 @@ export const authOptions = {
       if (user) {
         token.role = user.role || 'student';
         token.id = user.id;
+
+        // Auto-enroll if they have approved admissions but weren't signed up yet
+        if (user.email && user.id !== 'admin-static-id') {
+          try {
+            const admissions = await prisma.admission.findMany({
+              where: { email: user.email, status: 'enrolled', courseId: { not: null } }
+            });
+            
+            for (const ad of admissions) {
+              if (ad.courseId) {
+                const existing = await prisma.enrollment.findUnique({
+                  where: { userId_courseId: { userId: user.id, courseId: ad.courseId } }
+                });
+                if (!existing) {
+                  await prisma.enrollment.create({
+                    data: { userId: user.id, courseId: ad.courseId }
+                  });
+                }
+              }
+            }
+          } catch (e) {
+            console.error('Auto-enrollment error:', e);
+          }
+        }
       }
       return token;
     },

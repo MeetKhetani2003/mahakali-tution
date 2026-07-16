@@ -119,7 +119,7 @@ export default function About() {
               <img src={director1Path} alt="Dashrathsinh Mangalsinh Parmar" className="w-32 h-32 rounded-xl object-cover shadow-md shrink-0" />
               <div>
                 <h3 className="text-xl font-heading font-bold text-foreground">Dashrathsinh M. Parmar</h3>
-                <p className="text-secondary font-semibold text-sm mb-3">Managing Director</p>
+                <p className="text-secondary font-semibold text-sm mb-3">Academic Director</p>
                 <p className="text-muted-foreground text-sm mb-4">
                   Visionary leader with a passion for empowering rural youth through digital literacy and modern skill development.
                 </p>
@@ -134,7 +134,7 @@ export default function About() {
               <img src={director2Path} alt="Komalben Javanji Thakor" className="w-32 h-32 rounded-xl object-cover shadow-md shrink-0" />
               <div>
                 <h3 className="text-xl font-heading font-bold text-foreground">Komalben J. Thakor</h3>
-                <p className="text-secondary font-semibold text-sm mb-3">Academic Director</p>
+                <p className="text-secondary font-semibold text-sm mb-3">Managing Director</p>
                 <p className="text-muted-foreground text-sm mb-4">
                   Dedicated educator ensuring our curriculum remains industry-relevant and our teaching methodologies are highly effective.
                 </p>

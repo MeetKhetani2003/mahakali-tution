@@ -36,8 +36,9 @@ export function DashboardLayout({ children }: { children: React.ReactNode }) {
 
   // Define nav items based on role
   let navItems: NavItem[] = [];
+  const normalizedRole = user?.role?.toLowerCase() || '';
   
-  if (user?.role === 'student') {
+  if (normalizedRole === 'student') {
     navItems = [
       { label: 'Dashboard', href: '/student/dashboard', icon: LayoutDashboard },
       { label: 'My Courses', href: '/student/courses', icon: BookOpen },
@@ -49,7 +50,7 @@ export function DashboardLayout({ children }: { children: React.ReactNode }) {
       { label: 'Profile', href: '/student/profile', icon: Users },
       { label: 'Notifications', href: '/student/notifications', icon: Bell },
     ];
-  } else if (user?.role === 'teacher') {
+  } else if (normalizedRole === 'teacher') {
     navItems = [
       { label: 'Dashboard', href: '/teacher/dashboard', icon: LayoutDashboard },
       { label: 'Attendance', href: '/teacher/attendance', icon: CalendarCheck },
@@ -58,17 +59,19 @@ export function DashboardLayout({ children }: { children: React.ReactNode }) {
       { label: 'Students', href: '/teacher/students', icon: Users },
       { label: 'Results', href: '/teacher/results', icon: Award },
     ];
-  } else if (user?.role === 'admin') {
+  } else if (normalizedRole === 'admin') {
     navItems = [
       { label: 'Dashboard', href: '/admin/dashboard', icon: LayoutDashboard },
       { label: 'Students', href: '/admin/students', icon: GraduationCap },
       { label: 'Teachers', href: '/admin/teachers', icon: Users },
       { label: 'Courses', href: '/admin/courses', icon: BookOpen },
       { label: 'Admissions', href: '/admin/admissions', icon: FileText },
+      { label: 'Fees', href: '/admin/fees', icon: Award },
       { label: 'Attendance', href: '/admin/attendance', icon: CalendarCheck },
       { label: 'Assignments', href: '/admin/assignments', icon: FileText },
       { label: 'Exams & Questions', href: '/admin/exams', icon: Award },
       { label: 'Results', href: '/admin/results', icon: Award },
+      { label: 'Marksheets', href: '/admin/marksheets', icon: FileText },
       { label: 'Certificates', href: '/admin/certificates', icon: Award },
       { label: 'Placements', href: '/admin/placements', icon: Briefcase },
       { label: 'Gallery', href: '/admin/gallery', icon: ImageIcon },
@@ -78,13 +81,13 @@ export function DashboardLayout({ children }: { children: React.ReactNode }) {
     ];
   }
 
-  const roleColors = {
+  const roleColors: Record<string, string> = {
     admin: 'bg-sidebar', // Dark blue
     teacher: 'bg-blue-900',
     student: 'bg-blue-800'
   };
 
-  const bgClass = user ? roleColors[user.role] : 'bg-sidebar';
+  const bgClass = normalizedRole ? roleColors[normalizedRole] : 'bg-sidebar';
 
   return (
     <div className="min-h-screen bg-gray-50 flex">

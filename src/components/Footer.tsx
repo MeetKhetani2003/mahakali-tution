@@ -8,11 +8,11 @@ export function Footer() {
           <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', marginBottom: '1.5rem' }}>
             {/* Logo Placeholder */}
             <div style={{ width: '50px', height: '50px', borderRadius: '50%', background: 'var(--gradient-primary)', display: 'flex', alignItems: 'center', justifyContent: 'center', boxShadow: '0 0 15px rgba(0,0,0,0.5)' }}>
-              <span style={{ color: 'white', fontSize: '1rem', fontWeight: 'bold' }}>MCA</span>
+              <span style={{ color: 'white', fontSize: '1rem', fontWeight: 'bold' }}>MET</span>
             </div>
-            <h3 style={{ margin: 0, color: 'white', fontSize: '1.25rem', lineHeight: 1.2 }}>Mahakali<br/><span className="text-accent">Computer Academy</span></h3>
+            <h3 style={{ margin: 0, color: 'white', fontSize: '1.25rem', lineHeight: 1.2 }}>Mahakali<br/><span className="text-accent">Education and Charitable Trust</span></h3>
           </div>
-          <p style={{ fontSize: '0.95rem', color: '#94a3b8', lineHeight: 1.6 }}>A unit of Mahakali Education and Charitable Trust, empowering students with digital skills since 2025.</p>
+          <p style={{ fontSize: '0.95rem', color: '#94a3b8', lineHeight: 1.6 }}>Empowering students with digital skills since 2025.</p>
         </div>
         
         <div>
@@ -45,7 +45,7 @@ export function Footer() {
         </div>
       </div>
       <div className="container flex justify-between items-center" style={{ paddingTop: '2rem', color: '#64748b', fontSize: '0.85rem' }}>
-        <p style={{ margin: 0 }}>&copy; {new Date().getFullYear()} Mahakali Computer Academy. All rights reserved.</p>
+        <p style={{ margin: 0 }}>&copy; {new Date().getFullYear()} Mahakali Education and Charitable Trust. All rights reserved.</p>
         <p style={{ margin: 0 }}>Designed with ❤️</p>
       </div>
     </footer>

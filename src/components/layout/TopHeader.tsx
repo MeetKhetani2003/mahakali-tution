@@ -1,7 +1,7 @@
 import React from 'react';
 import { Phone, Mail, MapPin } from 'lucide-react';
 import Link from 'next/link';
-;
+import { FaInstagram as Instagram } from 'react-icons/fa';
 
 export function TopHeader() {
   return (
@@ -23,9 +23,20 @@ export function TopHeader() {
         <div className="flex items-center gap-3">
           <Link href="/login?role=student" className="hover:text-secondary transition-colors">Student Login</Link>
           <span className="text-sidebar-border">|</span>
-          <Link href="/login?role=teacher" className="hover:text-secondary transition-colors">Teacher Login</Link>
+          <Link href="/login?role=teacher" className="hover:text-secondary transition-colors">Franchise Login</Link>
           <span className="text-sidebar-border">|</span>
           <Link href="/login?role=admin" className="hover:text-secondary transition-colors">Admin Login</Link>
+          <span className="text-sidebar-border">|</span>
+          <a 
+            href="https://www.instagram.com/Mahakalicomputerclasses" 
+            target="_blank" 
+            rel="noopener noreferrer"
+            title="Follow us on Instagram @Mahakalicomputerclasses"
+            className="flex items-center gap-1 hover:text-secondary transition-colors"
+          >
+            <Instagram className="w-3.5 h-3.5" style={{ color: '#E1306C' }} />
+            <span className="hidden sm:inline">Instagram</span>
+          </a>
         </div>
       </div>
     </div>

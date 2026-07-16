@@ -14,10 +14,10 @@ export function Navbar() {
         <Link href="/" className="flex items-center gap-2">
           {/* Logo Placeholder */}
           <div style={{ width: '45px', height: '45px', borderRadius: '50%', background: 'var(--gradient-primary)', display: 'flex', alignItems: 'center', justifyContent: 'center', boxShadow: 'var(--shadow-md)' }}>
-            <span style={{ color: 'white', fontSize: '0.9rem', fontWeight: 'bold' }}>MCA</span>
+            <span style={{ color: 'white', fontSize: '0.9rem', fontWeight: 'bold' }}>MET</span>
           </div>
           <span style={{ fontSize: '1.25rem', fontWeight: 'bold', color: 'var(--primary-dark)', letterSpacing: '-0.02em' }}>
-            Mahakali <span className="text-accent">Computer Academy</span>
+            Mahakali <span className="text-accent">Education and Charitable Trust</span>
           </span>
         </Link>
         

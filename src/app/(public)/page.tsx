@@ -5,8 +5,11 @@ import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 ;
 import { motion } from 'framer-motion';
-import { ArrowRight, CheckCircle2, Award, Users, GraduationCap, Briefcase, Star, Clock } from 'lucide-react';
-import { useListTestimonials, useListGallery } from '@/lib/api-mock';
+import { ArrowRight, CheckCircle2, Award, Users, GraduationCap, Briefcase, Star, Clock, Quote } from 'lucide-react';
+import { useListGallery } from '@/lib/api-mock';
+import { ReviewModal } from '@/components/ReviewModal';
+import { useAuth } from '@/contexts/AuthContext';
+import { useRouter } from 'next/navigation';
 
 const director1Path = '/image_1784024036639.png';;
 const director2Path = '/image_1784024042960.png';;
@@ -17,8 +20,18 @@ export default function Home() {
   const [courses, setCourses] = useState<any[]>([]);
   const [galleryItems, setGalleryItems] = useState<any[]>([]);
   const [placements, setPlacements] = useState<any[]>([]);
+  const [reviews, setReviews] = useState<any[]>([]);
+  const [isReviewModalOpen, setIsReviewModalOpen] = useState(false);
+  const { user } = useAuth();
+  const router = useRouter();
   
-  const { data: testimonialsData } = useListTestimonials();
+  const fetchReviews = () => {
+    fetch('/api/reviews')
+      .then(res => res.json())
+      .then(data => { if (Array.isArray(data)) setReviews(data); })
+      .catch(console.error);
+  };
+
   const { data: galleryData } = useListGallery();
 
   useEffect(() => {
@@ -36,10 +49,11 @@ export default function Home() {
       .then(res => res.json())
       .then(data => { if (Array.isArray(data)) setPlacements(data); })
       .catch(console.error);
+
+    fetchReviews();
   }, []);
 
   const topCourses = courses.slice(0, 6);
-  const testimonials = testimonialsData || [];
   const gallery = galleryData || [];
 
   
@@ -156,7 +170,7 @@ export default function Home() {
       <section className="py-20">
         <div className="container mx-auto px-4">
           <div className="text-center mb-16">
-            <h2 className="text-3xl font-heading font-bold text-gray-900 mb-4">Why Choose Mahakali Academy?</h2>
+            <h2 className="text-3xl font-heading font-bold text-gray-900 mb-4">Why Choose Mahakali Education and Charitable Trust?</h2>
             <p className="text-gray-500 max-w-2xl mx-auto">We provide the perfect environment for learning, innovating, and securing your future in the tech industry.</p>
           </div>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
@@ -225,7 +239,7 @@ export default function Home() {
         <div className="container mx-auto px-4">
           <div className="flex justify-between items-end mb-12">
             <div>
-              <h2 className="text-4xl font-heading font-extrabold text-gray-900 mb-4">Life at Mahakali Academy</h2>
+              <h2 className="text-4xl font-heading font-extrabold text-gray-900 mb-4">Life at Mahakali Education and Charitable Trust</h2>
               <p className="text-gray-500 text-lg max-w-2xl">Take a glimpse into our modern campus, computer labs, and student activities.</p>
             </div>
           </div>
@@ -250,6 +264,55 @@ export default function Home() {
         </div>
       </section>
 
+      {/* Testimonials & Reviews */}
+      <section className="py-24 bg-gray-50">
+        <div className="container mx-auto px-4">
+          <div className="text-center mb-16">
+            <h2 className="text-4xl font-heading font-extrabold text-gray-900 mb-4">Student Reviews</h2>
+            <p className="text-gray-500 text-lg max-w-2xl mx-auto mb-8">Hear from our students about their learning experience with us.</p>
+            <button 
+              onClick={() => {
+                if (user) {
+                  setIsReviewModalOpen(true);
+                } else {
+                  router.push('/login?callbackUrl=/');
+                }
+              }}
+              className="px-6 py-3 bg-primary text-white font-bold rounded-full hover:bg-primary/90 transition-colors shadow-lg hover:shadow-xl"
+            >
+              Write a Review
+            </button>
+          </div>
+          
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+            {reviews.length > 0 ? reviews.map((review, i) => (
+              <div key={review.id || i} className="bg-white p-8 rounded-3xl shadow-sm border border-gray-100 relative">
+                <Quote className="absolute top-8 right-8 w-12 h-12 text-primary/10" />
+                <div className="flex gap-1 mb-6 text-yellow-400">
+                  {Array.from({ length: 5 }).map((_, idx) => (
+                    <Star key={idx} className={`w-5 h-5 ${idx < (review.rating || 5) ? 'fill-current' : 'text-gray-200'}`} />
+                  ))}
+                </div>
+                <p className="text-gray-700 leading-relaxed mb-8 italic">"{review.message}"</p>
+                <div className="flex items-center gap-4 border-t border-gray-50 pt-6 mt-auto">
+                  <div className="w-12 h-12 bg-primary/10 rounded-full flex items-center justify-center text-primary font-bold text-xl">
+                    {review.name.charAt(0)}
+                  </div>
+                  <div>
+                    <h4 className="font-bold text-gray-900">{review.name}</h4>
+                    {review.course && <p className="text-sm text-gray-500">{review.course}</p>}
+                  </div>
+                </div>
+              </div>
+            )) : (
+              <div className="col-span-full text-center py-12 text-gray-500">
+                No reviews yet. Be the first to leave a review!
+              </div>
+            )}
+          </div>
+        </div>
+      </section>
+
       {/* Directors Section */}
       <section className="py-20">
         <div className="container mx-auto px-4">
@@ -263,7 +326,7 @@ export default function Home() {
               <div className="absolute top-0 right-0 w-32 h-32 bg-primary/5 rounded-full blur-3xl -mr-10 -mt-10" />
               <img src={director1Path} alt="Dashrathsinh Mangalsinh Parmar" className="w-32 h-32 rounded-full mx-auto object-cover border-4 border-white shadow-lg mb-6 relative z-10" />
               <h3 className="text-xl font-heading font-bold text-foreground">Dashrathsinh Mangalsinh Parmar</h3>
-              <p className="text-secondary font-semibold text-sm mb-4">Managing Director</p>
+              <p className="text-secondary font-semibold text-sm mb-4">Academic Director</p>
               <p className="text-muted-foreground text-sm leading-relaxed">
                 With over a decade of experience in computer education, deeply committed to bridging the digital divide in rural Gujarat.
               </p>
@@ -273,7 +336,7 @@ export default function Home() {
               <div className="absolute top-0 left-0 w-32 h-32 bg-secondary/10 rounded-full blur-3xl -ml-10 -mt-10" />
               <img src={director2Path} alt="Komalben Javanji Thakor" className="w-32 h-32 rounded-full mx-auto object-cover border-4 border-white shadow-lg mb-6 relative z-10" />
               <h3 className="text-xl font-heading font-bold text-foreground">Komalben Javanji Thakor</h3>
-              <p className="text-secondary font-semibold text-sm mb-4">Academic Director</p>
+              <p className="text-secondary font-semibold text-sm mb-4">Managing Director</p>
               <p className="text-muted-foreground text-sm leading-relaxed">
                 Expert in curriculum design and technical training, ensuring our courses meet the highest industry standards.
               </p>
@@ -287,7 +350,7 @@ export default function Home() {
         <img src={modernLabPath} alt="Lab" className="absolute inset-0 w-full h-full object-cover opacity-10 mix-blend-overlay" />
         <div className="container mx-auto px-4 relative z-10">
           <div className="text-center mb-16">
-            <h2 className="text-3xl font-heading font-bold mb-4 text-white">Why Choose Mahakali Academy?</h2>
+            <h2 className="text-3xl font-heading font-bold mb-4 text-white">Why Choose Mahakali Education and Charitable Trust?</h2>
             <p className="text-primary-foreground/80 max-w-2xl mx-auto">We don't just teach computer courses; we build careers.</p>
           </div>
 
@@ -307,6 +370,11 @@ export default function Home() {
         </div>
       </section>
 
+      <ReviewModal 
+        isOpen={isReviewModalOpen} 
+        onClose={() => setIsReviewModalOpen(false)} 
+        onSuccess={fetchReviews} 
+      />
     </div>
   );
 }
