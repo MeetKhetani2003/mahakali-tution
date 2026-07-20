@@ -18,7 +18,7 @@ export default function MarksheetPrintPage({ params }: { params: Promise<{ id: s
       try {
         const resolvedParams = await params;
         if (typeof window !== 'undefined') {
-          setVerifyUrl(`${window.location.origin}/verify-certificate`);
+          setVerifyUrl(`${window.location.origin}/marksheets/${resolvedParams.id}/print`);
         }
         const res = await fetch(`/api/admin/marksheets/${resolvedParams.id}`);
         if (!res.ok) throw new Error('Failed to load marksheet');
@@ -209,7 +209,7 @@ export default function MarksheetPrintPage({ params }: { params: Promise<{ id: s
                 { label: 'Student Name', value: studentName },
                 { label: 'Course Name', value: courseName },
                 { label: 'Registration No', value: sheet.registrationNo || sheet.rollNumber },
-                { label: 'Serial No', value: sheet.serialNo },
+                { label: 'Serial/Verify No', value: sheet.serialNo },
                 { label: 'Course Durasion', value: sheet.duration },
                 { label: 'Course During', value: `${formatMonthYear(sheet.startDate)} TO ${formatMonthYear(sheet.endDate)}` },
                 { label: 'Date Of issue', value: formatDate(sheet.issueDate) },

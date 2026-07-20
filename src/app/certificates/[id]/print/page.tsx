@@ -186,8 +186,8 @@ export default function CertificatePrintPage({ params }: { params: Promise<{ id:
                   {certUrl && <QRCodeSVG value={certUrl} size={75} level="H" includeMargin={false} style={{ zIndex: 2 }} />}
                 </div>
 
-                <div style={{ fontSize: '22px', fontWeight: 'bold', color: '#111' }}>
-                  Serial No. {cert.serialNo}
+                <div style={{ fontSize: '20px', fontWeight: 'bold', color: '#111' }}>
+                  Serial/Verify No: {cert.serialNo}
                 </div>
 
                 <div style={{ width: '100px', height: '125px', border: '1.5px solid #111', display: 'flex', justifyContent: 'center', alignItems: 'center', backgroundColor: '#fff', position: 'relative', overflow: 'hidden' }}>
