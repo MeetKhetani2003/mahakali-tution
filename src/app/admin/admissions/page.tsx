@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { Loader2, Phone, Mail, FileText, UserPlus } from 'lucide-react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
@@ -22,7 +22,10 @@ export default function AdminAdmissions() {
 
   // New Admission State
   const [addModalOpen, setAddModalOpen] = useState(false);
-  const [newAdm, setNewAdm] = useState({ name: '', email: '', phone: '', courseId: 'all', notes: '' });
+  const [newAdm, setNewAdm] = useState({ name: '', fatherName: '', motherName: '', dob: '', gender: '', phone: '', whatsappNumber: '', email: '', address: '', city: '', pincode: '', courseId: 'all', qualification: '', notes: '' });
+  const [adminPhotoFile, setAdminPhotoFile] = useState<File | null>(null);
+  const [adminPhotoPreview, setAdminPhotoPreview] = useState<string | null>(null);
+  const adminFileRef = useRef<HTMLInputElement>(null);
   const [courses, setCourses] = useState<any[]>([]);
 
   const fetchCourses = async () => {
@@ -78,6 +81,16 @@ export default function AdminAdmissions() {
     setIsUpdating(false);
   };
 
+  const handleAdminPhotoChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (file) {
+      setAdminPhotoFile(file);
+      const reader = new FileReader();
+      reader.onload = () => setAdminPhotoPreview(reader.result as string);
+      reader.readAsDataURL(file);
+    }
+  };
+
   const handleAddAdmission = async () => {
     if (!newAdm.name || !newAdm.phone) {
       toast({ title: "Validation Error", description: "Name and Phone are required", variant: "destructive" });
@@ -86,8 +99,22 @@ export default function AdminAdmissions() {
     
     setIsUpdating(true);
     try {
+      let photoUrl = '';
+
+      // Upload photo to GridFS if selected
+      if (adminPhotoFile) {
+        const fileData = new FormData();
+        fileData.append('file', adminPhotoFile);
+        const uploadRes = await fetch('/api/upload/gridfs', { method: 'POST', body: fileData });
+        if (uploadRes.ok) {
+          const uploadData = await uploadRes.json();
+          photoUrl = '/api/images/' + uploadData.id;
+        }
+      }
+
       const payload = {
         ...newAdm,
+        photoUrl: photoUrl || undefined,
         courseId: newAdm.courseId === 'all' ? null : newAdm.courseId
       };
       
@@ -100,7 +127,9 @@ export default function AdminAdmissions() {
       if (res.ok) {
         toast({ title: "Admission Created" });
         setAddModalOpen(false);
-        setNewAdm({ name: '', email: '', phone: '', courseId: 'all', notes: '' });
+        setNewAdm({ name: '', fatherName: '', motherName: '', dob: '', gender: '', phone: '', whatsappNumber: '', email: '', address: '', city: '', pincode: '', courseId: 'all', qualification: '', notes: '' });
+        setAdminPhotoFile(null);
+        setAdminPhotoPreview(null);
         fetchAdmissions();
       } else {
         toast({ title: "Failed to create", variant: "destructive" });
@@ -232,20 +261,37 @@ export default function AdminAdmissions() {
           
           {selectedAdm && (
             <div className="space-y-4 pt-4">
-              <div className="bg-muted p-4 rounded-lg space-y-2 text-sm">
-                <div className="grid grid-cols-3 gap-2">
-                  <div className="font-semibold text-muted-foreground">Name:</div>
-                  <div className="col-span-2 font-medium">{selectedAdm.name}</div>
-                  
-                  <div className="font-semibold text-muted-foreground">Course:</div>
-                  <div className="col-span-2">{selectedAdm.course?.name || 'General Inquiry'}</div>
-                  
-                  <div className="font-semibold text-muted-foreground">Email:</div>
-                  <div className="col-span-2">{selectedAdm.email || 'N/A'}</div>
-                  
-                  <div className="font-semibold text-muted-foreground">Phone:</div>
-                  <div className="col-span-2">{selectedAdm.phone}</div>
+              <div className="bg-muted p-4 rounded-lg space-y-2 text-sm max-h-[40vh] overflow-y-auto">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <div className="space-y-2">
+                    <div className="flex justify-between"><span className="font-semibold text-muted-foreground">Name:</span> <span className="font-medium">{selectedAdm.name}</span></div>
+                    <div className="flex justify-between"><span className="font-semibold text-muted-foreground">Father Name:</span> <span>{selectedAdm.fatherName || 'N/A'}</span></div>
+                    <div className="flex justify-between"><span className="font-semibold text-muted-foreground">Mother Name:</span> <span>{selectedAdm.motherName || 'N/A'}</span></div>
+                    <div className="flex justify-between"><span className="font-semibold text-muted-foreground">DOB:</span> <span>{selectedAdm.dob || 'N/A'}</span></div>
+                    <div className="flex justify-between"><span className="font-semibold text-muted-foreground">Gender:</span> <span>{selectedAdm.gender || 'N/A'}</span></div>
+                    <div className="flex justify-between"><span className="font-semibold text-muted-foreground">Qualification:</span> <span>{selectedAdm.qualification || 'N/A'}</span></div>
+                    <div className="flex justify-between"><span className="font-semibold text-muted-foreground">Course:</span> <span>{selectedAdm.course?.name || 'General Inquiry'}</span></div>
+                  </div>
+                  <div className="space-y-2">
+                    <div className="flex justify-between"><span className="font-semibold text-muted-foreground">Phone:</span> <span>{selectedAdm.phone}</span></div>
+                    <div className="flex justify-between"><span className="font-semibold text-muted-foreground">WhatsApp:</span> <span>{selectedAdm.whatsappNumber || 'N/A'}</span></div>
+                    <div className="flex justify-between"><span className="font-semibold text-muted-foreground">Email:</span> <span>{selectedAdm.email || 'N/A'}</span></div>
+                    <div className="flex justify-between"><span className="font-semibold text-muted-foreground">City:</span> <span>{selectedAdm.city || 'N/A'}</span></div>
+                    <div className="flex justify-between"><span className="font-semibold text-muted-foreground">Pincode:</span> <span>{selectedAdm.pincode || 'N/A'}</span></div>
+                  </div>
                 </div>
+                
+                <div className="pt-2 mt-2 border-t border-border">
+                  <div className="font-semibold text-muted-foreground mb-1">Address:</div>
+                  <div className="bg-white p-2 rounded border border-border whitespace-pre-wrap">{selectedAdm.address || 'N/A'}</div>
+                </div>
+
+                {selectedAdm.photoUrl && (
+                  <div className="pt-2 mt-2 border-t border-border">
+                     <div className="font-semibold text-muted-foreground mb-1">Photo URL:</div>
+                     <a href={selectedAdm.photoUrl} target="_blank" rel="noreferrer" className="text-blue-600 hover:underline break-all">{selectedAdm.photoUrl}</a>
+                  </div>
+                )}
                 
                 {selectedAdm.message && (
                   <div className="pt-2 mt-2 border-t border-border">
@@ -307,65 +353,122 @@ export default function AdminAdmissions() {
       </Dialog>
 
       <Dialog open={addModalOpen} onOpenChange={setAddModalOpen}>
-        <DialogContent>
+        <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
           <DialogHeader>
             <DialogTitle>Add New Admission</DialogTitle>
           </DialogHeader>
           
           <div className="space-y-4 pt-4">
-            <div>
-              <label className="text-sm font-semibold mb-1 block">Full Name *</label>
-              <input 
-                type="text" 
-                className="w-full px-3 py-2 border border-border rounded-md"
-                value={newAdm.name}
-                onChange={(e) => setNewAdm({...newAdm, name: e.target.value})}
-              />
+            <h3 className="font-bold text-sm border-b pb-2">Personal Details</h3>
+            <div className="grid grid-cols-2 gap-4">
+              <div>
+                <label className="text-sm font-semibold mb-1 block">Student Name *</label>
+                <input type="text" className="w-full px-3 py-2 border border-border rounded-md" value={newAdm.name} onChange={(e) => setNewAdm({...newAdm, name: e.target.value})} />
+              </div>
+              <div>
+                <label className="text-sm font-semibold mb-1 block">Father Name</label>
+                <input type="text" className="w-full px-3 py-2 border border-border rounded-md" value={newAdm.fatherName} onChange={(e) => setNewAdm({...newAdm, fatherName: e.target.value})} />
+              </div>
+              <div>
+                <label className="text-sm font-semibold mb-1 block">Mother Name</label>
+                <input type="text" className="w-full px-3 py-2 border border-border rounded-md" value={newAdm.motherName} onChange={(e) => setNewAdm({...newAdm, motherName: e.target.value})} />
+              </div>
+              <div>
+                <label className="text-sm font-semibold mb-1 block">Date of Birth</label>
+                <input type="date" className="w-full px-3 py-2 border border-border rounded-md" value={newAdm.dob} onChange={(e) => setNewAdm({...newAdm, dob: e.target.value})} />
+              </div>
+              <div>
+                <label className="text-sm font-semibold mb-1 block">Gender</label>
+                <Select value={newAdm.gender} onValueChange={(val) => setNewAdm({...newAdm, gender: val})}>
+                  <SelectTrigger><SelectValue placeholder="Select gender" /></SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="Male">Male</SelectItem>
+                    <SelectItem value="Female">Female</SelectItem>
+                    <SelectItem value="Other">Other</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+              <div>
+                <label className="text-sm font-semibold mb-1 block">Qualification</label>
+                <Select value={newAdm.qualification} onValueChange={(val) => setNewAdm({...newAdm, qualification: val})}>
+                  <SelectTrigger><SelectValue placeholder="Select qualification" /></SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="8th Pass">8th Pass</SelectItem>
+                    <SelectItem value="10th Pass">10th Pass</SelectItem>
+                    <SelectItem value="12th Pass">12th Pass</SelectItem>
+                    <SelectItem value="Graduate">Graduate</SelectItem>
+                    <SelectItem value="Post Graduate">Post Graduate</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
             </div>
-            
-            <div>
-              <label className="text-sm font-semibold mb-1 block">Phone Number *</label>
-              <input 
-                type="tel" 
-                className="w-full px-3 py-2 border border-border rounded-md"
-                value={newAdm.phone}
-                onChange={(e) => setNewAdm({...newAdm, phone: e.target.value})}
-              />
+
+            <h3 className="font-bold text-sm border-b pb-2 pt-2">Contact & Address</h3>
+            <div className="grid grid-cols-2 gap-4">
+              <div>
+                <label className="text-sm font-semibold mb-1 block">Mobile Number *</label>
+                <input type="tel" className="w-full px-3 py-2 border border-border rounded-md" value={newAdm.phone} onChange={(e) => setNewAdm({...newAdm, phone: e.target.value})} />
+              </div>
+              <div>
+                <label className="text-sm font-semibold mb-1 block">WhatsApp Number</label>
+                <input type="tel" className="w-full px-3 py-2 border border-border rounded-md" value={newAdm.whatsappNumber} onChange={(e) => setNewAdm({...newAdm, whatsappNumber: e.target.value})} />
+              </div>
+              <div className="col-span-2">
+                <label className="text-sm font-semibold mb-1 block">Email (Optional)</label>
+                <input type="email" className="w-full px-3 py-2 border border-border rounded-md" value={newAdm.email} onChange={(e) => setNewAdm({...newAdm, email: e.target.value})} />
+              </div>
+              <div className="col-span-2">
+                <label className="text-sm font-semibold mb-1 block">Address</label>
+                <Textarea value={newAdm.address} onChange={(e) => setNewAdm({...newAdm, address: e.target.value})} placeholder="Full address" rows={2} />
+              </div>
+              <div>
+                <label className="text-sm font-semibold mb-1 block">City</label>
+                <input type="text" className="w-full px-3 py-2 border border-border rounded-md" value={newAdm.city} onChange={(e) => setNewAdm({...newAdm, city: e.target.value})} />
+              </div>
+              <div>
+                <label className="text-sm font-semibold mb-1 block">Pincode</label>
+                <input type="text" className="w-full px-3 py-2 border border-border rounded-md" value={newAdm.pincode} onChange={(e) => setNewAdm({...newAdm, pincode: e.target.value})} />
+              </div>
             </div>
-            
-            <div>
-              <label className="text-sm font-semibold mb-1 block">Email (Optional)</label>
-              <input 
-                type="email" 
-                className="w-full px-3 py-2 border border-border rounded-md"
-                value={newAdm.email}
-                onChange={(e) => setNewAdm({...newAdm, email: e.target.value})}
-              />
-            </div>
-            
-            <div>
-              <label className="text-sm font-semibold mb-1 block">Course Interest</label>
-              <Select value={newAdm.courseId} onValueChange={(val) => setNewAdm({...newAdm, courseId: val})}>
-                <SelectTrigger>
-                  <SelectValue placeholder="Select Course" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="all">General Inquiry (No specific course)</SelectItem>
-                  {courses.map(c => (
-                    <SelectItem key={c.id} value={c.id}>{c.name}</SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </div>
-            
-            <div>
-              <label className="text-sm font-semibold mb-1 block">Notes</label>
-              <Textarea 
-                value={newAdm.notes} 
-                onChange={(e) => setNewAdm({...newAdm, notes: e.target.value})}
-                placeholder="Any initial notes?"
-                rows={3}
-              />
+
+            <h3 className="font-bold text-sm border-b pb-2 pt-2">Course & Other</h3>
+            <div className="grid grid-cols-2 gap-4">
+              <div className="col-span-2">
+                <label className="text-sm font-semibold mb-1 block">Course Interest</label>
+                <Select value={newAdm.courseId} onValueChange={(val) => setNewAdm({...newAdm, courseId: val})}>
+                  <SelectTrigger><SelectValue placeholder="Select Course" /></SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="all">General Inquiry (No specific course)</SelectItem>
+                    {courses.map(c => (<SelectItem key={c.id} value={c.id}>{c.name}</SelectItem>))}
+                  </SelectContent>
+                </Select>
+              </div>
+              <div className="col-span-2">
+                <label className="text-sm font-semibold mb-1 block">Passport Photo (Optional)</label>
+                <div 
+                  className="border-2 border-dashed border-border rounded-lg p-4 text-center cursor-pointer hover:border-primary/50 transition-colors"
+                  onClick={() => adminFileRef.current?.click()}
+                >
+                  {adminPhotoPreview ? (
+                    <div className="flex items-center gap-3">
+                      <img src={adminPhotoPreview} alt="Preview" className="w-16 h-20 object-cover rounded border" />
+                      <div className="text-left">
+                        <span className="text-xs text-muted-foreground block">{adminPhotoFile?.name}</span>
+                        <span className="text-xs text-primary">Click to change</span>
+                      </div>
+                    </div>
+                  ) : (
+                    <div className="flex items-center gap-2 justify-center text-muted-foreground">
+                      <span className="text-sm">Click to upload photo</span>
+                    </div>
+                  )}
+                  <input ref={adminFileRef} type="file" accept="image/*" className="hidden" onChange={handleAdminPhotoChange} />
+                </div>
+              </div>
+              <div className="col-span-2">
+                <label className="text-sm font-semibold mb-1 block">Notes</label>
+                <Textarea value={newAdm.notes} onChange={(e) => setNewAdm({...newAdm, notes: e.target.value})} placeholder="Any initial notes?" rows={2} />
+              </div>
             </div>
 
             <div className="flex justify-end gap-2 pt-4 border-t border-border mt-4">

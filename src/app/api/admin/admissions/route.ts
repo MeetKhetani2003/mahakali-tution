@@ -44,9 +44,19 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: 'Name and Phone are required' }, { status: 400 });
     }
 
-    const admission = await prisma.admission.create({
+    const admission = await (prisma as any).admission.create({
       data: {
         name: data.name,
+        fatherName: data.fatherName,
+        motherName: data.motherName,
+        dob: data.dob,
+        gender: data.gender,
+        address: data.address,
+        city: data.city,
+        pincode: data.pincode,
+        whatsappNumber: data.whatsappNumber,
+        qualification: data.qualification,
+        photoUrl: data.photoUrl,
         email: data.email || null,
         phone: data.phone,
         courseId: data.courseId || null,

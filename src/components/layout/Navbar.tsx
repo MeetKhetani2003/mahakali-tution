@@ -15,6 +15,7 @@ const navItems = [
   { label: 'Gallery', href: '/gallery' },
   { label: 'Blog', href: '/blog' },
   { label: 'Contact', href: '/contact' },
+  { label: 'Verify', href: '/verify-certificate' },
 ];
 
 export function Navbar() {

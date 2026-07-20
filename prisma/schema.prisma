@@ -90,6 +90,16 @@ model Course {
 model Admission {
   id        String   @id @default(auto()) @map("_id") @db.ObjectId
   name      String
+  fatherName String?
+  motherName String?
+  dob       String?
+  gender    String?
+  address   String?
+  city      String?
+  pincode   String?
+  whatsappNumber String?
+  qualification String?
+  photoUrl  String?
   email     String?
   phone     String
   courseId  String?  @db.ObjectId

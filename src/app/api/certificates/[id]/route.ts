@@ -8,12 +8,7 @@ export async function GET(
   { params }: { params: Promise<{ id: string }> }
 ) {
   try {
-    const session = await getServerSession(authOptions);
-    if (!session || !session.user) {
-      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
-    }
-    const userRole = (session.user as any).role;
-    const userId = (session.user as any).id;
+    // Removed auth check to allow public verification via QR code and verify page
 
     const { id } = await params;
 
@@ -30,9 +25,7 @@ export async function GET(
       return NextResponse.json({ error: 'Certificate not found' }, { status: 404 });
     }
 
-    if (userRole !== 'admin' && certificate.userId !== userId) {
-      return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
-    }
+    // Removed role check
 
     return NextResponse.json(certificate);
   } catch (error) {
