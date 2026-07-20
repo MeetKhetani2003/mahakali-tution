@@ -21,8 +21,44 @@ export default function AdminMarksheets() {
     studentName: '',
     courseId: '',
     rollNumber: '',
-    subjects: [{ description: '', totalMarks: 100, obtainedMarks: 0 }]
+    serialNo: '',
+    registrationNo: '',
+    duration: '3 Months',
+    startDate: '',
+    endDate: '',
+    issueDate: '',
+    studentPhotoId: '',
+    subjectsCovered: 'Basics Of Computer, Window, Ms Office, Trouble Shooting, Internet, Typing',
+    subjects: [
+      { description: 'Theory', totalMarks: 50, obtainedMarks: 0 },
+      { description: 'Practical', totalMarks: 50, obtainedMarks: 0 }
+    ]
   });
+
+  const [uploadingImage, setUploadingImage] = useState(false);
+
+  const handleImageUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    if (!e.target.files || e.target.files.length === 0) return;
+    const file = e.target.files[0];
+    
+    setUploadingImage(true);
+    const formData = new FormData();
+    formData.append('file', file);
+
+    try {
+      const res = await fetch('/api/upload/gridfs', { method: 'POST', body: formData });
+      if (res.ok) {
+        const data = await res.json();
+        setNewSheet(prev => ({ ...prev, studentPhotoId: data.id }));
+        toast({ title: 'Photo uploaded successfully' });
+      } else {
+        throw new Error('Upload failed');
+      }
+    } catch (err) {
+      toast({ title: 'Upload error', variant: 'destructive' });
+    }
+    setUploadingImage(false);
+  };
 
   const fetchData = async () => {
     setIsLoading(true);
@@ -64,8 +100,8 @@ export default function AdminMarksheets() {
   };
 
   const handleSaveMarksheet = async () => {
-    if (!newSheet.studentName || !newSheet.courseId || !newSheet.rollNumber) {
-      toast({ title: "Validation Error", description: "Student Name, Course, and Roll Number are required.", variant: "destructive" });
+    if (!newSheet.studentName || !newSheet.courseId || !newSheet.serialNo || !newSheet.registrationNo) {
+      toast({ title: "Validation Error", description: "Student Name, Course, Serial No, and Registration No are required.", variant: "destructive" });
       return;
     }
     
@@ -88,7 +124,15 @@ export default function AdminMarksheets() {
       if (res.ok) {
         toast({ title: "Marksheet Created Successfully" });
         setModalOpen(false);
-        setNewSheet({ studentName: '', courseId: '', rollNumber: '', subjects: [{ description: '', totalMarks: 100, obtainedMarks: 0 }] });
+        setNewSheet({ 
+          studentName: '', courseId: '', rollNumber: '', serialNo: '', registrationNo: '', 
+          duration: '3 Months', startDate: '', endDate: '', issueDate: '', studentPhotoId: '',
+          subjectsCovered: 'Basics Of Computer, Window, Ms Office, Trouble Shooting, Internet, Typing',
+          subjects: [
+            { description: 'Theory', totalMarks: 50, obtainedMarks: 0 },
+            { description: 'Practical', totalMarks: 50, obtainedMarks: 0 }
+          ] 
+        });
         fetchData();
       } else {
         const err = await res.json();
@@ -184,43 +228,108 @@ export default function AdminMarksheets() {
               </div>
             </div>
 
+            <div className="grid grid-cols-2 gap-4">
+              <div>
+                <label className="text-sm font-semibold mb-1 block">Serial No *</label>
+                <input 
+                  type="text" 
+                  className="w-full px-3 py-2 border border-border rounded-md"
+                  value={newSheet.serialNo}
+                  onChange={(e) => setNewSheet({...newSheet, serialNo: e.target.value})}
+                />
+              </div>
+              <div>
+                <label className="text-sm font-semibold mb-1 block">Registration No *</label>
+                <input 
+                  type="text" 
+                  className="w-full px-3 py-2 border border-border rounded-md"
+                  value={newSheet.registrationNo}
+                  onChange={(e) => setNewSheet({...newSheet, registrationNo: e.target.value})}
+                />
+              </div>
+            </div>
+
+            <div className="grid grid-cols-2 gap-4">
+              <div>
+                <label className="text-sm font-semibold mb-1 block">Course Duration</label>
+                <input 
+                  type="text" 
+                  className="w-full px-3 py-2 border border-border rounded-md"
+                  value={newSheet.duration}
+                  onChange={(e) => setNewSheet({...newSheet, duration: e.target.value})}
+                />
+              </div>
+              <div>
+                <label className="text-sm font-semibold mb-1 block">Date Of Issue</label>
+                <input 
+                  type="date" 
+                  className="w-full px-3 py-2 border border-border rounded-md"
+                  value={newSheet.issueDate}
+                  onChange={(e) => setNewSheet({...newSheet, issueDate: e.target.value})}
+                />
+              </div>
+            </div>
+
+            <div className="grid grid-cols-2 gap-4">
+              <div>
+                <label className="text-sm font-semibold mb-1 block">Course Start Date</label>
+                <input 
+                  type="date" 
+                  className="w-full px-3 py-2 border border-border rounded-md"
+                  value={newSheet.startDate}
+                  onChange={(e) => setNewSheet({...newSheet, startDate: e.target.value})}
+                />
+              </div>
+              <div>
+                <label className="text-sm font-semibold mb-1 block">Course End Date</label>
+                <input 
+                  type="date" 
+                  className="w-full px-3 py-2 border border-border rounded-md"
+                  value={newSheet.endDate}
+                  onChange={(e) => setNewSheet({...newSheet, endDate: e.target.value})}
+                />
+              </div>
+            </div>
+
+            <div className="border border-border p-3 rounded-md bg-muted/20">
+              <label className="text-sm font-semibold mb-1 block">Student Photo (GridFS)</label>
+              <div className="flex items-center gap-4">
+                <input 
+                  type="file" 
+                  accept="image/*"
+                  onChange={handleImageUpload}
+                  disabled={uploadingImage}
+                />
+                {uploadingImage && <Loader2 className="w-4 h-4 animate-spin text-primary" />}
+                {newSheet.studentPhotoId && <span className="text-xs text-green-600 font-semibold">✓ Photo Uploaded</span>}
+              </div>
+            </div>
+
             <div>
-              <label className="text-sm font-semibold mb-1 block">Roll Number / Registration No *</label>
-              <input 
-                type="text" 
-                className="w-full px-3 py-2 border border-border rounded-md"
-                value={newSheet.rollNumber}
-                onChange={(e) => setNewSheet({...newSheet, rollNumber: e.target.value})}
+              <label className="text-sm font-semibold mb-1 block">Subjects Covered (Comma separated)</label>
+              <textarea 
+                className="w-full px-3 py-2 border border-border rounded-md text-sm"
+                rows={3}
+                value={newSheet.subjectsCovered}
+                onChange={(e) => setNewSheet({...newSheet, subjectsCovered: e.target.value})}
               />
             </div>
 
             <div className="border-t border-border pt-4 mt-2">
-              <div className="flex justify-between items-center mb-2">
-                <h3 className="font-semibold text-lg">Subjects</h3>
-                <Button size="sm" variant="outline" onClick={handleAddSubject}>
-                  <Plus className="w-4 h-4 mr-1" /> Add Subject
-                </Button>
-              </div>
-
+              <h3 className="font-semibold text-lg mb-3">Marks (Out of 50 each)</h3>
               <div className="space-y-3">
                 {newSheet.subjects.map((sub, idx) => (
                   <div key={idx} className="flex items-center gap-3 bg-muted/30 p-3 rounded-lg border border-border">
-                    <div className="flex-1">
-                      <label className="text-xs text-muted-foreground mb-1 block">Description (e.g. Theory)</label>
-                      <input 
-                        type="text" 
-                        className="w-full px-2 py-1.5 border border-border rounded text-sm"
-                        value={sub.description}
-                        onChange={(e) => handleSubjectChange(idx, 'description', e.target.value)}
-                      />
+                    <div className="flex-1 font-semibold text-sm">
+                      {sub.description}
                     </div>
                     <div className="w-24">
-                      <label className="text-xs text-muted-foreground mb-1 block">Total Marks</label>
+                      <label className="text-xs text-muted-foreground mb-1 block">Total</label>
                       <input 
                         type="number" 
-                        className="w-full px-2 py-1.5 border border-border rounded text-sm"
+                        disabled
+                        className="w-full px-2 py-1.5 border border-border rounded text-sm bg-gray-100"
                         value={sub.totalMarks}
-                        onChange={(e) => handleSubjectChange(idx, 'totalMarks', Number(e.target.value))}
                       />
                     </div>
                     <div className="w-24">
@@ -231,11 +340,6 @@ export default function AdminMarksheets() {
                         value={sub.obtainedMarks}
                         onChange={(e) => handleSubjectChange(idx, 'obtainedMarks', Number(e.target.value))}
                       />
-                    </div>
-                    <div className="w-10 pt-5 text-right">
-                      <Button variant="ghost" size="icon" onClick={() => handleRemoveSubject(idx)} disabled={newSheet.subjects.length === 1} className="text-red-500 hover:text-red-700 hover:bg-red-50">
-                        <Trash2 className="w-4 h-4" />
-                      </Button>
                     </div>
                   </div>
                 ))}

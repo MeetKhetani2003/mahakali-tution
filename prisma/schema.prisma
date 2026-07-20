@@ -258,6 +258,14 @@ model Marksheet {
   totalMarks    Int
   obtainedMarks Int
   grade         String
+  serialNo      String?
+  registrationNo String?
+  duration      String?
+  startDate     DateTime?
+  endDate       DateTime?
+  issueDate     DateTime?
+  studentPhotoId String?
+  subjectsCovered String?
   createdAt     DateTime @default(now())
 
   user          User?    @relation(fields: [userId], references: [id], onDelete: Cascade)

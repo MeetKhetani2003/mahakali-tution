@@ -35,7 +35,7 @@ export async function POST(req: Request) {
 
     const data = await req.json();
 
-    if (!data.studentName || !data.courseId || !data.rollNumber || !data.subjects) {
+    if (!data.studentName || !data.courseId || !data.serialNo || !data.registrationNo || !data.subjects) {
       return NextResponse.json({ error: 'Missing required fields' }, { status: 400 });
     }
 
@@ -63,11 +63,19 @@ export async function POST(req: Request) {
         userId: data.userId || null,
         studentName: data.studentName,
         courseId: data.courseId,
-        rollNumber: data.rollNumber,
+        rollNumber: data.registrationNo || data.serialNo,
         subjects: data.subjects,
         totalMarks,
         obtainedMarks,
-        grade
+        grade,
+        serialNo: data.serialNo,
+        registrationNo: data.registrationNo,
+        duration: data.duration || '3 Months',
+        startDate: data.startDate ? new Date(data.startDate) : null,
+        endDate: data.endDate ? new Date(data.endDate) : null,
+        issueDate: data.issueDate ? new Date(data.issueDate) : null,
+        studentPhotoId: data.studentPhotoId || null,
+        subjectsCovered: data.subjectsCovered || null
       }
     });
 

@@ -3,30 +3,23 @@
 import React, { useEffect, useState, useRef } from 'react';
 import { Loader2, Download, Printer } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-
-// Compute grade from percentage
-function getSubjectGrade(obtained: number, total: number): string {
-  if (total === 0) return '-';
-  const pct = (obtained / total) * 100;
-  if (pct >= 85) return 'S';
-  if (pct >= 75) return 'A';
-  if (pct >= 65) return 'B';
-  if (pct >= 55) return 'C';
-  if (pct >= 50) return 'D';
-  return 'F';
-}
+import { QRCodeSVG } from 'qrcode.react';
 
 export default function MarksheetPrintPage({ params }: { params: Promise<{ id: string }> }) {
   const [sheet, setSheet] = useState<any>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [downloading, setDownloading] = useState(false);
+  const [verifyUrl, setVerifyUrl] = useState('');
   const sheetRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const fetchSheet = async () => {
       try {
         const resolvedParams = await params;
+        if (typeof window !== 'undefined') {
+          setVerifyUrl(`${window.location.origin}/verify-certificate`);
+        }
         const res = await fetch(`/api/admin/marksheets/${resolvedParams.id}`);
         if (!res.ok) throw new Error('Failed to load marksheet');
         const data = await res.json();
@@ -44,52 +37,41 @@ export default function MarksheetPrintPage({ params }: { params: Promise<{ id: s
     if (!sheetRef.current) return;
     setDownloading(true);
     try {
-      // Pre-fetch and patch CSS — html2canvas crashes on oklch/lab
-      const patchCSS = (css: string) =>
-        css
-          .replace(/oklch\s*\([^)]*\)/g, '#888888')
-          .replace(/\blab\s*\([^)]*\)/g, '#888888')
-          .replace(/\bcolor\s*\(\s*display-p3[^)]*\)/g, '#888888')
-          .replace(/\blch\s*\([^)]*\)/g, '#888888');
-
-      const linkEls = Array.from(document.querySelectorAll<HTMLLinkElement>('link[rel="stylesheet"]'));
-      const patchedCSSList: string[] = [];
-      for (const link of linkEls) {
-        try {
-          const res = await fetch(link.href);
-          const css = await res.text();
-          patchedCSSList.push(patchCSS(css));
-        } catch { /* ignore CORS errors */ }
-      }
-      const inlineStyles = Array.from(document.querySelectorAll('style'))
-        .map(s => patchCSS(s.textContent || ''));
-
-      const html2canvas = (await import('html2canvas')).default;
-      const { jsPDF } = await import('jspdf');
-
-      const canvas = await html2canvas(sheetRef.current, {
-        scale: 3,
-        useCORS: true,
-        allowTaint: true,
-        backgroundColor: '#ffffff',
-        logging: false,
-        onclone: (clonedDoc: Document) => {
-          clonedDoc.querySelectorAll('link[rel="stylesheet"]').forEach(el => el.remove());
-          clonedDoc.querySelectorAll('style').forEach(el => el.remove());
-          [...patchedCSSList, ...inlineStyles].forEach(css => {
-            const styleEl = clonedDoc.createElement('style');
-            styleEl.textContent = css;
-            clonedDoc.head.appendChild(styleEl);
-          });
-        },
-      });
-
-      const imgData = canvas.toDataURL('image/jpeg', 1.0);
-      const pdf = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
-      pdf.addImage(imgData, 'JPEG', 0, 0, pdf.internal.pageSize.getWidth(), pdf.internal.pageSize.getHeight());
+      // @ts-ignore
+      const html2pdf = (await import('html2pdf.js')).default;
+      
+      const originalScrollY = window.scrollY;
+      window.scrollTo(0, 0);
+      await new Promise(resolve => setTimeout(resolve, 300));
 
       const studentName = (sheet.studentName || sheet.user?.name || 'marksheet').replace(/\s+/g, '_');
-      pdf.save(`${studentName}_marksheet.pdf`);
+
+      const opt = {
+        margin: 0,
+        filename: `${studentName}_marksheet.pdf`,
+        image: { type: 'jpeg', quality: 1.0 },
+        html2canvas: { 
+          scale: 2, 
+          useCORS: true,
+          logging: false,
+          scrollY: 0,
+          scrollX: 0
+        },
+        jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
+      };
+
+      const el = sheetRef.current;
+      const oldShadow = el.style.boxShadow;
+      const oldMargin = el.style.margin;
+      el.style.boxShadow = 'none';
+      el.style.margin = '0';
+
+      await html2pdf().set(opt).from(el).save();
+
+      el.style.boxShadow = oldShadow;
+      el.style.margin = oldMargin;
+      window.scrollTo(0, originalScrollY);
+
     } catch (e) {
       console.error('PDF generation failed:', e);
       alert('PDF generation failed. Please use the Print button instead (Ctrl+P → Save as PDF).');
@@ -101,11 +83,29 @@ export default function MarksheetPrintPage({ params }: { params: Promise<{ id: s
   if (error) return <div className="text-center text-red-500 mt-20">{error}</div>;
   if (!sheet) return <div className="text-center mt-20">Marksheet not found.</div>;
 
-  const subjects: any[] = sheet.subjects || [];
+  const formatDate = (dateString: string) => {
+    if (!dateString) return '';
+    const date = new Date(dateString);
+    return date.toLocaleDateString('en-GB', { day: '2-digit', month: '2-digit', year: 'numeric' });
+  };
+  
+  const formatMonthYear = (dateString: string) => {
+    if (!dateString) return '';
+    const date = new Date(dateString);
+    return date.toLocaleDateString('en-US', { month: 'short', year: 'numeric' });
+  };
+
+  const studentName = sheet.studentName || sheet.user?.name || '';
+  const courseName = sheet.course?.name || sheet.course?.shortName || '';
+  
+  const theorySub = (sheet.subjects || []).find((s: any) => s.description.toLowerCase().includes('theory')) || { obtainedMarks: 0 };
+  const practicalSub = (sheet.subjects || []).find((s: any) => s.description.toLowerCase().includes('practical')) || { obtainedMarks: 0 };
+  const percentage = sheet.totalMarks > 0 ? ((sheet.obtainedMarks / sheet.totalMarks) * 100).toFixed(2) : '00.00';
+  
+  const subjectsCovered = (sheet.subjectsCovered || 'Basics Of Computer, Window, Ms Office, Trouble Shooting, Internet, Typing').split(',');
 
   return (
     <div className="min-h-screen bg-gray-200 flex flex-col items-center py-10 print:py-0 print:bg-white">
-      {/* Controls */}
       <div className="mb-6 flex gap-3 print:hidden items-center flex-wrap">
         <Button onClick={handleDownloadPDF} disabled={downloading} className="bg-green-600 hover:bg-green-700">
           {downloading
@@ -115,257 +115,253 @@ export default function MarksheetPrintPage({ params }: { params: Promise<{ id: s
         <Button variant="outline" onClick={() => window.print()}>
           <Printer className="w-4 h-4 mr-2" /> Print
         </Button>
-        <span className="text-sm text-gray-500">PDF is captured exactly as shown.</span>
       </div>
 
-      {/* A4 Marksheet */}
       <div
         ref={sheetRef}
-        className="bg-white relative shadow-2xl print:shadow-none overflow-hidden"
-        style={{ width: '210mm', minHeight: '297mm', padding: '14mm 16mm', fontFamily: '"Times New Roman", Times, serif' }}
+        className="bg-white relative shadow-2xl print:shadow-none"
+        style={{
+          width: '794px',
+          height: '1123px',
+          fontFamily: '"Arial", sans-serif',
+          margin: '0 auto',
+          position: 'relative',
+          padding: '25px',
+          boxSizing: 'border-box'
+        }}
       >
-        {/* Outer blue border */}
-        <div className="absolute inset-3 border-[7px] border-[#1a237e] pointer-events-none z-0" />
-        {/* Inner gold border */}
-        <div className="absolute inset-[20px] border-[2px] border-[#D4AF37] pointer-events-none z-0" />
+        {/* Watermark Logo */}
+        <div style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, display: 'flex', justifyContent: 'center', alignItems: 'center', pointerEvents: 'none', opacity: 0.05, zIndex: 1 }}>
+          <img src="/logo.png" style={{ width: '600px', height: '600px', objectFit: 'contain' }} />
+        </div>
 
-        <div className="relative z-10 flex flex-col">
+        {/* Borders */}
+        <div style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, border: '15px solid #1a237e', pointerEvents: 'none', zIndex: 2 }} />
+        <div style={{ position: 'absolute', top: '18px', left: '18px', right: '18px', bottom: '18px', border: '2px solid #1a237e', pointerEvents: 'none', zIndex: 3 }} />
 
-          {/* === HEADER === */}
-          <div className="text-center mt-4">
-            <h1 className="text-[20px] font-extrabold text-[#1a237e] tracking-[0.12em] uppercase">
-              Statement of Marks
-            </h1>
-          </div>
-
-          {/* Academy Logos + Name Row */}
-          <div className="flex justify-between items-center px-4 mt-3">
-            {/* Left: CCC-style SVG seal */}
-            <svg width="80" height="80" viewBox="0 0 88 88" xmlns="http://www.w3.org/2000/svg">
-              <defs>
-                <path id="msTopArc" d="M 44 44 m -34,0 a 34,34 0 1,1 68,0" />
-                <path id="msBottomArc" d="M 44 44 m -34,0 a 34,34 0 0,0 68,0" />
-              </defs>
-              <circle cx="44" cy="44" r="42" fill="#1a237e" stroke="#D4AF37" strokeWidth="2" />
-              <circle cx="44" cy="44" r="36" fill="none" stroke="#D4AF37" strokeWidth="1" />
-              <circle cx="44" cy="44" r="28" fill="white" />
-              <text x="44" y="38" textAnchor="middle" fill="#1a237e" fontSize="12" fontWeight="bold" fontFamily="Times New Roman">M.C.A</text>
-              <text fontSize="5.5" fontWeight="bold" fill="white" fontFamily="Arial" letterSpacing="0.5">
-                <textPath href="#msTopArc" startOffset="5%">MAHAKALI COMPUTER ACADEMY</textPath>
-              </text>
-              <text x="44" y="50" textAnchor="middle" fill="#1a237e" fontSize="6" fontFamily="Arial">DEESA (B.K)</text>
-              <text x="44" y="58" textAnchor="middle" fill="#1a237e" fontSize="5.5" fontFamily="Arial">GUJARAT</text>
-              <text fontSize="5.5" fontWeight="bold" fill="white" fontFamily="Arial">
-                <textPath href="#msBottomArc" startOffset="15%">• ESTABLISHED •</textPath>
-              </text>
-            </svg>
-
-            {/* Center: Academy Info */}
-            <div className="flex-1 flex flex-col items-center px-4 text-center">
-              <h2 className="text-[20px] font-extrabold text-[#1a237e] leading-tight">
-                MAHAKALI COMPUTER ACADEMY (M.C.A)
-              </h2>
-              <h3 className="text-[13px] font-bold italic text-gray-800 mt-0.5">
-                A Unit Of MAHAKALI EDUCATION AND CHARITABLE TRUST
-              </h3>
-              <p className="text-[11px] italic text-gray-600 mt-0.5 leading-tight">
-                (MCA is Providing the Computer Education of the People of Gujarat<br/>
-                Who are Deprived of Computer Education)
-              </p>
+        {/* Content Container */}
+        <div style={{ position: 'relative', zIndex: 10, padding: '10px 15px', display: 'flex', flexDirection: 'column', height: '100%' }}>
+          
+          {/* TOP HEADER */}
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+            {/* Logo Left */}
+            <div style={{ width: '130px', display: 'flex', justifyContent: 'center' }}>
+              <img src="/logo.png" alt="Logo" style={{ width: '115px', height: 'auto', objectFit: 'contain' }} />
             </div>
 
-            {/* Right: ISO Badge */}
-            <svg width="80" height="80" viewBox="0 0 88 88" xmlns="http://www.w3.org/2000/svg">
-              <defs>
-                <path id="isoTopArcMs" d="M 44 44 m -34,0 a 34,34 0 1,1 68,0" />
-                <path id="isoBottomArcMs" d="M 44 44 m -34,0 a 34,34 0 0,0 68,0" />
-              </defs>
-              <circle cx="44" cy="44" r="42" fill="#1a237e" stroke="#D4AF37" strokeWidth="2" />
-              <circle cx="44" cy="44" r="36" fill="none" stroke="#D4AF37" strokeWidth="1" />
-              <circle cx="44" cy="44" r="28" fill="white" />
-              <text x="44" y="29" textAnchor="middle" fill="#1a237e" fontSize="6.5" fontWeight="bold" fontFamily="Arial">CERTIFIED</text>
-              <text x="44" y="43" textAnchor="middle" fill="#1a237e" fontSize="18" fontWeight="bold" fontFamily="Arial">ISO</text>
-              <text x="44" y="54" textAnchor="middle" fill="#1a237e" fontSize="8" fontWeight="bold" fontFamily="Arial">9001:2015</text>
-              <text fontSize="5.5" fontWeight="bold" fill="white" fontFamily="Arial" letterSpacing="0.5">
-                <textPath href="#isoTopArcMs" startOffset="12%">QUALITY MANAGEMENT</textPath>
-              </text>
-              <text fontSize="5.5" fontWeight="bold" fill="white" fontFamily="Arial">
-                <textPath href="#isoBottomArcMs" startOffset="15%">SYSTEM CERTIFIED</textPath>
-              </text>
-            </svg>
-          </div>
+            {/* Header Text */}
+            <div style={{ flex: 1, textAlign: 'center', color: '#1a237e', lineHeight: '1.2' }}>
+              <div style={{ fontSize: '13px', fontWeight: 'bold' }}>A Unit Of MAHAKALI EDUCATION AND CHARITABLE TRUST</div>
+              <div style={{ fontSize: '11px', color: '#111', fontWeight: 'bold', marginTop: '2px' }}>(MCA is Providing the Computer Education of the People of Gujarat</div>
+              <div style={{ fontSize: '12px', fontWeight: 'bold' }}>Who are Deprived Of Computer Education) .</div>
+              <div style={{ fontSize: '9px', color: '#111', marginTop: '4px' }}>MCA is initiated by the M.E.C.T. Org . has been Registered by the Government Of Gujarat</div>
+              <div style={{ fontSize: '9px', color: '#111' }}>under the B.P.T.Act 29.1950 &amp; So .Act .21 1860 Vide Reg .No F/7177/B.K.Guj/7077)</div>
+              <div style={{ fontSize: '9px', color: '#111' }}>H.Office : 3rd Floor , Deepmit Complex ,Opposite SwamiNarayan Temple Chandralok Road Deesa . 385535 (B.K) Gujarat.</div>
+              <div style={{ fontSize: '9px', color: '#111' }}>For Verification Contact us :8160536944,E-Mail:mahakalicomputer123@gmail.com</div>
+            </div>
 
-          {/* Address line */}
-          <div className="mt-2 text-[10px] text-center text-gray-700 leading-snug border-t border-[#1a237e] pt-1.5">
-            H.Office : 3rd Floor, Deepmit Complex, Opposite SwamiNarayan Temple Chandralok Road Deesa. 385535 (B.K) Gujarat.<br />
-            Contact : 8160536944 &nbsp;|&nbsp; E-Mail: mahakalicomputer123@gmail.com
-          </div>
-
-          {/* === TITLE BANNER === */}
-          <div className="mt-4 text-center">
-            <div className="inline-block bg-[#1a237e] text-white px-12 py-1.5 text-[13px] font-bold tracking-[0.2em] uppercase" style={{ clipPath: 'polygon(10px 0%, calc(100% - 10px) 0%, 100% 50%, calc(100% - 10px) 100%, 10px 100%, 0% 50%)' }}>
-              STATEMENT OF MARKS
+            {/* ISO Logo Right */}
+            <div style={{ width: '130px', display: 'flex', justifyContent: 'center' }}>
+              <svg width="100" height="100" viewBox="0 0 88 88" xmlns="http://www.w3.org/2000/svg">
+                <defs>
+                  <path id="isoTop" d="M 44 44 m -34,0 a 34,34 0 1,1 68,0" />
+                  <path id="isoBot" d="M 44 44 m -34,0 a 34,34 0 0,0 68,0" />
+                </defs>
+                <circle cx="44" cy="44" r="42" fill="#1a237e" stroke="#1a237e" strokeWidth="2" />
+                <circle cx="44" cy="44" r="36" fill="none" stroke="#fff" strokeWidth="1" />
+                <circle cx="44" cy="44" r="28" fill="white" />
+                <text x="44" y="29" textAnchor="middle" fill="#1a237e" fontSize="6.5" fontWeight="bold">CERTIFIED</text>
+                <text x="44" y="43" textAnchor="middle" fill="#1a237e" fontSize="18" fontWeight="bold">ISO</text>
+                <text x="44" y="54" textAnchor="middle" fill="#1a237e" fontSize="8" fontWeight="bold">9001:2015</text>
+                <text fontSize="5.5" fontWeight="bold" fill="white" letterSpacing="0.5"><textPath href="#isoTop" startOffset="12%">QUALITY MANAGEMENT</textPath></text>
+                <text fontSize="5.5" fontWeight="bold" fill="white"><textPath href="#isoBot" startOffset="15%">SYSTEM CERTIFIED</textPath></text>
+              </svg>
             </div>
           </div>
 
-          {/* === STUDENT INFO === */}
-          <div className="mt-5 grid grid-cols-2 gap-x-8 gap-y-2 px-4 text-[13px]">
-            <div className="flex items-baseline gap-2">
-              <span className="font-bold text-gray-600 w-36 flex-shrink-0">Student Name</span>
-              <span className="font-bold text-[#1a237e] border-b border-gray-400 flex-1 text-center text-[15px]">
-                {sheet.studentName || sheet.user?.name}
-              </span>
+          {/* MARKSHEET TITLE */}
+          <div style={{ textAlign: 'center', marginTop: '5px', marginBottom: '10px' }}>
+            <span style={{ fontSize: '26px', fontWeight: 'bold', color: '#1a237e', display: 'inline-block' }}>
+              Marksheet
+            </span>
+          </div>
+
+          {/* BOXES ROW */}
+          <div style={{ display: 'flex', justifyContent: 'space-between', padding: '0 20px', marginBottom: '15px' }}>
+            {/* QR Code */}
+            <div style={{ width: '100px', height: '100px', border: '1px solid #111', display: 'flex', justifyContent: 'center', alignItems: 'center', position: 'relative' }}>
+              <span style={{ position: 'absolute', top: '5px', left: '5px', fontSize: '10px', color: '#888' }}>QR Code</span>
+              {verifyUrl && <QRCodeSVG value={verifyUrl} size={85} level="H" includeMargin={false} style={{ zIndex: 2 }} />}
             </div>
-            <div className="flex items-baseline gap-2">
-              <span className="font-bold text-gray-600 w-24 flex-shrink-0">Course</span>
-              <span className="font-bold text-[#1a237e] border-b border-gray-400 flex-1 text-center">
-                {sheet.course?.name || sheet.course?.shortName}
-              </span>
-            </div>
-            <div className="flex items-baseline gap-2">
-              <span className="font-bold text-gray-600 w-36 flex-shrink-0">Roll / Reg. No.</span>
-              <span className="font-bold border-b border-gray-400 flex-1 text-center">
-                {sheet.rollNumber}
-              </span>
-            </div>
-            <div className="flex items-baseline gap-2">
-              <span className="font-bold text-gray-600 w-24 flex-shrink-0">Overall Grade</span>
-              <span className="font-extrabold text-[18px] text-[#1a237e] border-b border-gray-400 flex-1 text-center">
-                {sheet.grade}
-              </span>
+            
+            {/* Photo Box */}
+            <div style={{ width: '100px', height: '130px', border: '1px solid #111', display: 'flex', justifyContent: 'center', alignItems: 'center', position: 'relative', overflow: 'hidden', backgroundColor: '#fff' }}>
+              {!sheet.studentPhotoId && <span style={{ fontSize: '11px', color: '#888' }}>Student Foto</span>}
+              {sheet.studentPhotoId && <img src={`/api/images/${sheet.studentPhotoId}`} alt="Student" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />}
             </div>
           </div>
 
-          {/* === MARKS TABLE === */}
-          <div className="mt-6 px-4">
-            <table className="w-full border-collapse border-2 border-[#1a237e] text-[13px]">
+          {/* TEXT FIELDS SECTION */}
+          <div style={{ display: 'flex', justifyContent: 'space-between', padding: '0 10px', marginTop: '-15px' }}>
+            {/* Left side dotted fields */}
+            <div style={{ flex: 1, paddingRight: '20px' }}>
+              {[
+                { label: 'Student Name', value: studentName },
+                { label: 'Course Name', value: courseName },
+                { label: 'Registration No', value: sheet.registrationNo || sheet.rollNumber },
+                { label: 'Serial No', value: sheet.serialNo },
+                { label: 'Course Durasion', value: sheet.duration },
+                { label: 'Course During', value: `${formatMonthYear(sheet.startDate)} TO ${formatMonthYear(sheet.endDate)}` },
+                { label: 'Date Of issue', value: formatDate(sheet.issueDate) },
+              ].map((item, i) => (
+                <div key={i} style={{ display: 'flex', alignItems: 'baseline', marginBottom: '8px' }}>
+                  <span style={{ fontSize: '12px', fontWeight: 'bold', color: '#1a237e', width: '150px', flexShrink: 0 }}>
+                    {item.label} :
+                  </span>
+                  <div style={{ 
+                    flex: 1, 
+                    borderBottom: '2px dotted #1a237e', 
+                    fontSize: '12px', 
+                    fontWeight: 'bold', 
+                    color: '#111',
+                    paddingBottom: '2px',
+                    paddingLeft: '10px',
+                    textTransform: 'uppercase'
+                  }}>
+                    {item.value}
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            {/* Right side syllabus text */}
+            <div style={{ width: '220px', alignSelf: 'flex-end', paddingBottom: '10px' }}>
+              <div style={{ fontSize: '10px', fontWeight: 'bold', color: '#1a237e', lineHeight: '1.3' }}>
+                syllabus Contents according to :<br/>
+                General Administration Department<br/>
+                Government of Gujarat<br/>
+                CRR/10/2007/120320/G5,dtd .13/08/2008<br/>
+                Sachivalay Gandhinagar.
+              </div>
+            </div>
+          </div>
+
+          {/* MARKS TABLE */}
+          <div style={{ marginTop: '15px' }}>
+            <table style={{ width: '100%', borderCollapse: 'collapse', border: '2px solid #1a237e', backgroundColor: '#fff' }}>
               <thead>
-                <tr className="bg-[#1a237e] text-white">
-                  <th className="border border-[#1a237e] px-4 py-2 text-left font-bold tracking-wide w-12">Sr. No.</th>
-                  <th className="border border-[#1a237e] px-4 py-2 text-left font-bold tracking-wide">Subject / Description</th>
-                  <th className="border border-[#1a237e] px-4 py-2 text-center font-bold tracking-wide w-28">Total Marks</th>
-                  <th className="border border-[#1a237e] px-4 py-2 text-center font-bold tracking-wide w-28">Marks Obtained</th>
-                  <th className="border border-[#1a237e] px-4 py-2 text-center font-bold tracking-wide w-20">Grade</th>
+                <tr>
+                  <th colSpan={6} style={{ color: '#d32f2f', padding: '6px', fontSize: '12px', borderBottom: '2px solid #1a237e', textAlign: 'center' }}>
+                    STATEMENT SHOWING THE MARKS EACH SUBJECT OBTAINED THE MECT EXAMINATION
+                  </th>
+                </tr>
+                <tr style={{ color: '#d32f2f', fontSize: '11px' }}>
+                  <th rowSpan={2} style={{ borderRight: '2px solid #1a237e', borderBottom: '2px solid #1a237e', width: '35%', padding: '6px' }}>
+                    Name Of the<br/>Subject
+                  </th>
+                  <th rowSpan={2} style={{ borderRight: '2px solid #1a237e', borderBottom: '2px solid #1a237e', width: '12%', padding: '6px' }}>
+                    Max.<br/>Marks
+                  </th>
+                  <th rowSpan={2} style={{ borderRight: '2px solid #1a237e', borderBottom: '2px solid #1a237e', width: '12%', padding: '6px' }}>
+                    Min.<br/>Marks
+                  </th>
+                  <th colSpan={3} style={{ borderBottom: '2px solid #1a237e', padding: '4px' }}>
+                    MARKS OBTAIEND
+                  </th>
+                </tr>
+                <tr style={{ color: '#d32f2f', fontSize: '11px' }}>
+                  <th style={{ borderRight: '1px solid #1a237e', borderBottom: '2px solid #1a237e', width: '13%', padding: '4px' }}>Theory</th>
+                  <th style={{ borderRight: '1px solid #1a237e', borderBottom: '2px solid #1a237e', width: '13%', padding: '4px' }}>Practical</th>
+                  <th style={{ borderBottom: '2px solid #1a237e', width: '15%', padding: '4px' }}>Total</th>
                 </tr>
               </thead>
-              <tbody>
-                {subjects.map((sub: any, idx: number) => {
-                  const grade = getSubjectGrade(Number(sub.obtainedMarks), Number(sub.totalMarks));
-                  return (
-                    <tr key={idx} className={idx % 2 === 0 ? 'bg-white' : 'bg-blue-50'}>
-                      <td className="border border-[#1a237e] px-4 py-2 text-center font-semibold">{idx + 1}</td>
-                      <td className="border border-[#1a237e] px-4 py-2 font-semibold">{sub.description}</td>
-                      <td className="border border-[#1a237e] px-4 py-2 text-center">{sub.totalMarks}</td>
-                      <td className="border border-[#1a237e] px-4 py-2 text-center font-bold">{sub.obtainedMarks}</td>
-                      <td className="border border-[#1a237e] px-4 py-2 text-center font-extrabold text-[#1a237e]">{grade}</td>
-                    </tr>
-                  );
-                })}
-                {/* Total row */}
-                <tr className="bg-[#e8eaf6] font-bold">
-                  <td className="border-2 border-[#1a237e] px-4 py-2 text-center" colSpan={2}>
-                    TOTAL
+              <tbody style={{ fontSize: '12px', fontWeight: 'bold' }}>
+                {/* Theory Row */}
+                <tr>
+                  <td style={{ color: '#d32f2f', padding: '6px 15px', borderRight: '2px solid #1a237e', borderBottom: '1px solid #1a237e' }}>Theory</td>
+                  <td style={{ textAlign: 'center', borderRight: '2px solid #1a237e', borderBottom: '1px solid #1a237e' }}>50</td>
+                  <td style={{ textAlign: 'center', borderRight: '2px solid #1a237e', borderBottom: '1px solid #1a237e' }}>20</td>
+                  <td style={{ textAlign: 'center', borderRight: '1px solid #1a237e', borderBottom: '1px solid #1a237e' }}>{theorySub.obtainedMarks.toString().padStart(2, '0')}</td>
+                  <td style={{ textAlign: 'center', borderRight: '1px solid #1a237e', borderBottom: '1px solid #1a237e' }}>00</td>
+                  <td style={{ textAlign: 'center', borderBottom: '1px solid #1a237e' }}>{theorySub.obtainedMarks.toString().padStart(2, '0')}</td>
+                </tr>
+                {/* Practical Row */}
+                <tr>
+                  <td style={{ color: '#d32f2f', padding: '6px 15px', borderRight: '2px solid #1a237e', borderBottom: '2px solid #1a237e' }}>Practical</td>
+                  <td style={{ textAlign: 'center', borderRight: '2px solid #1a237e', borderBottom: '2px solid #1a237e' }}>50</td>
+                  <td style={{ textAlign: 'center', borderRight: '2px solid #1a237e', borderBottom: '2px solid #1a237e' }}>20</td>
+                  <td style={{ textAlign: 'center', borderRight: '1px solid #1a237e', borderBottom: '2px solid #1a237e' }}>00</td>
+                  <td style={{ textAlign: 'center', borderRight: '1px solid #1a237e', borderBottom: '2px solid #1a237e' }}>{practicalSub.obtainedMarks.toString().padStart(2, '0')}</td>
+                  <td style={{ textAlign: 'center', borderBottom: '2px solid #1a237e' }}>{practicalSub.obtainedMarks.toString().padStart(2, '0')}</td>
+                </tr>
+                {/* Subject Covered Row */}
+                <tr>
+                  <td style={{ padding: '8px 15px', borderRight: '2px solid #1a237e', borderBottom: '2px solid #1a237e', fontSize: '11px' }}>
+                    <div style={{ marginBottom: '6px' }}>Subject Covered :</div>
+                    <div style={{ paddingLeft: '8px' }}>
+                      {subjectsCovered.map((sub: string, i: number) => (
+                        <div key={i} style={{ marginBottom: '2px' }}>● {sub.trim()}</div>
+                      ))}
+                    </div>
                   </td>
-                  <td className="border-2 border-[#1a237e] px-4 py-2 text-center text-[15px]">{sheet.totalMarks}</td>
-                  <td className="border-2 border-[#1a237e] px-4 py-2 text-center text-[15px]">{sheet.obtainedMarks}</td>
-                  <td className="border-2 border-[#1a237e] px-4 py-2 text-center text-[17px] text-[#1a237e] font-extrabold">{sheet.grade}</td>
+                  <td style={{ borderRight: '2px solid #1a237e', borderBottom: '2px solid #1a237e' }}></td>
+                  <td style={{ borderRight: '2px solid #1a237e', borderBottom: '2px solid #1a237e' }}></td>
+                  <td style={{ borderRight: '1px solid #1a237e', borderBottom: '2px solid #1a237e' }}></td>
+                  <td style={{ borderRight: '1px solid #1a237e', borderBottom: '2px solid #1a237e' }}></td>
+                  <td style={{ borderBottom: '2px solid #1a237e' }}></td>
+                </tr>
+                {/* Total Row */}
+                <tr style={{ fontSize: '14px' }}>
+                  <td style={{ borderRight: '2px solid #1a237e' }}></td>
+                  <td style={{ textAlign: 'center', borderRight: '2px solid #1a237e', padding: '8px' }}>100</td>
+                  <td style={{ textAlign: 'center', borderRight: '2px solid #1a237e', padding: '8px' }}>40</td>
+                  <td style={{ textAlign: 'center', borderRight: '1px solid #1a237e', padding: '8px' }}>{theorySub.obtainedMarks.toString().padStart(2, '0')}</td>
+                  <td style={{ textAlign: 'center', borderRight: '1px solid #1a237e', padding: '8px' }}>{practicalSub.obtainedMarks.toString().padStart(2, '0')}</td>
+                  <td style={{ textAlign: 'center', padding: '8px' }}>{sheet.obtainedMarks.toString().padStart(2, '0')}</td>
                 </tr>
               </tbody>
             </table>
           </div>
 
-          {/* === PERCENTAGE === */}
-          <div className="mt-3 px-4 flex justify-between items-center text-[13px]">
-            <div className="font-bold text-gray-700">
-              Percentage Obtained:{' '}
-              <span className="text-[#1a237e] text-[16px] font-extrabold">
-                {sheet.totalMarks > 0
-                  ? ((sheet.obtainedMarks / sheet.totalMarks) * 100).toFixed(2) + '%'
-                  : '—'}
-              </span>
+          {/* RESULT BOTTOM SECTION */}
+          <div style={{ 
+            display: 'flex', 
+            justifyContent: 'space-between', 
+            border: '2px solid #1a237e', 
+            marginTop: '10px', 
+            padding: '8px 20px',
+            fontSize: '15px',
+            fontWeight: 'bold',
+            color: '#d32f2f'
+          }}>
+            <div>Result : <span style={{ marginLeft: '10px' }}>{sheet.grade === 'F' ? 'FAIL' : 'PASS'}</span></div>
+            <div>Grade : <span style={{ marginLeft: '10px' }}>{sheet.grade}</span></div>
+            <div>Percentage : <span style={{ marginLeft: '10px' }}>{percentage}%</span></div>
+          </div>
+
+          {/* FOOTER */}
+          <div style={{ flex: 1, display: 'flex', flexDirection: 'column', justifyContent: 'flex-end', marginTop: '15px' }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', padding: '0 40px' }}>
+              
+              {/* Left Logo / Study Center */}
+              <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
+                <div style={{ fontWeight: 'bold', fontSize: '11px', color: '#111' }}>(Study Center)</div>
+                <div style={{ fontWeight: 'bold', fontSize: '11px', color: '#111', marginTop: '4px' }}>(Name : ................)</div>
+              </div>
+
+              {/* Center Legend */}
+              <div style={{ textAlign: 'center', color: '#111', fontWeight: 'bold', fontSize: '10px' }}>
+                <div>-: Legend of Grades:-</div>
+                <div style={{ marginTop: '2px' }}>S.85% and over A:75%-84% B:65%-74% C:55%-64% D:50%-54%</div>
+              </div>
+
+              {/* Right Signature */}
+              <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
+                {/* Spacer for signature */}
+                <div style={{ height: '40px' }}></div>
+                <div style={{ fontWeight: 'bold', fontSize: '11px', color: '#111' }}>Authorised Signatory</div>
+              </div>
             </div>
-            <div className="font-bold text-gray-700">
-              Result:{' '}
-              <span className={`text-[16px] font-extrabold ${sheet.grade === 'F' ? 'text-red-600' : 'text-green-700'}`}>
-                {sheet.grade === 'F' ? 'FAIL' : 'PASS'}
-              </span>
-            </div>
-          </div>
-
-          {/* === SYLLABUS NOTE === */}
-          <div className="mt-5 px-4 text-[11px] font-bold text-gray-800 leading-snug">
-            <p>
-              Syllabus Contents according to : General Administration Department, Government of Gujarat<br/>
-              CRR/10/2007/120320/G5, dtd. 13/08/2008, Sachivalay Gandhinagar.
-            </p>
-          </div>
-
-          {/* === DATE === */}
-          <div className="mt-3 px-4 text-[12px] font-bold text-gray-800">
-            Date Of Issue : <span className="underline ml-2">{new Date().toLocaleDateString('en-GB')}</span>
-          </div>
-
-          {/* === ISO CERTIFIED LINE === */}
-          <div className="mt-4 text-center text-[11px] font-bold text-gray-700">
-            * AN ISO 9001:2015 CERTIFIED INSTITUTE *
-          </div>
-
-          {/* === FOOTER SIGNATURES === */}
-          <div className="mt-6 px-8 flex justify-between items-end border-t border-dashed border-gray-300 pt-5">
-            {/* Left stamp */}
-            <div className="flex flex-col items-center">
-              <svg width="90" height="90" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
-                <defs>
-                  <path id="scTopArcMs" d="M 50 50 m -40,0 a 40,40 0 1,1 80,0" />
-                  <path id="scBottomArcMs" d="M 50 50 m -40,0 a 40,40 0 0,0 80,0" />
-                </defs>
-                <circle cx="50" cy="50" r="48" fill="none" stroke="#1a237e" strokeWidth="2" />
-                <circle cx="50" cy="50" r="42" fill="none" stroke="#1a237e" strokeWidth="1" />
-                <text fontSize="7" fontWeight="bold" fill="#1a237e" fontFamily="Arial" letterSpacing="1">
-                  <textPath href="#scTopArcMs" startOffset="5%">MAHAKALI COMPUTER ACADEMY</textPath>
-                </text>
-                <text x="50" y="44" textAnchor="middle" fill="#1a237e" fontSize="7" fontWeight="bold" fontFamily="Arial">STUDY</text>
-                <text x="50" y="53" textAnchor="middle" fill="#1a237e" fontSize="7" fontWeight="bold" fontFamily="Arial">CENTER</text>
-                <text x="50" y="62" textAnchor="middle" fill="#1a237e" fontSize="6" fontFamily="Arial">M.C.A</text>
-                <text fontSize="6" fontWeight="bold" fill="#1a237e" fontFamily="Arial">
-                  <textPath href="#scBottomArcMs" startOffset="12%">DEESA (B.K) GUJARAT</textPath>
-                </text>
-              </svg>
-              <div className="h-10 border-b-2 border-black w-28 mt-1 flex items-end justify-center pb-1 italic text-gray-300 text-xs">(Signature)</div>
-              <p className="font-bold text-[12px] mt-1">(Study Center)</p>
-              <p className="text-[11px]">Mahakali Computer Academy</p>
-            </div>
-
-            {/* Right seal */}
-            <div className="flex flex-col items-center">
-              <svg width="90" height="90" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
-                <defs>
-                  <path id="mectTopArcMs" d="M 50 50 m -40,0 a 40,40 0 1,1 80,0" />
-                  <path id="mectBottomArcMs" d="M 50 50 m -40,0 a 40,40 0 0,0 80,0" />
-                </defs>
-                <circle cx="50" cy="50" r="48" fill="none" stroke="#1a237e" strokeWidth="2" />
-                <circle cx="50" cy="50" r="42" fill="none" stroke="#1a237e" strokeWidth="1" />
-                <text fontSize="7" fontWeight="bold" fill="#1a237e" fontFamily="Arial" letterSpacing="0.8">
-                  <textPath href="#mectTopArcMs" startOffset="5%">Mahakali Education And Charitable</textPath>
-                </text>
-                <text x="50" y="38" textAnchor="middle" fill="#1a237e" fontSize="6" fontFamily="Arial">Reg. No.</text>
-                <text x="50" y="46" textAnchor="middle" fill="#1a237e" fontSize="6.5" fontWeight="bold" fontFamily="Arial">F/7177/B.K.</text>
-                <text x="50" y="54" textAnchor="middle" fill="#1a237e" fontSize="6.5" fontWeight="bold" fontFamily="Arial">GUJ/7077/B.K.</text>
-                <text x="50" y="62" textAnchor="middle" fill="#1a237e" fontSize="6" fontFamily="Arial">Dt.28-11-2025</text>
-                <text x="50" y="70" textAnchor="middle" fill="#1a237e" fontSize="6.5" fontWeight="bold" fontFamily="Arial">MECT</text>
-                <text fontSize="6" fontWeight="bold" fill="#1a237e" fontFamily="Arial">
-                  <textPath href="#mectBottomArcMs" startOffset="18%">Trust • Deesa • Gujarat</textPath>
-                </text>
-              </svg>
-              <div className="h-10 border-b-2 border-black w-28 mt-1 flex items-end justify-center pb-1 italic text-gray-300 text-xs">(Signature)</div>
-              <p className="font-bold text-[12px] mt-1">Authorised Signatory</p>
-            </div>
-          </div>
-
-          {/* Grade Legend */}
-          <div className="mt-5 text-center text-[11px] font-bold text-gray-800 pb-4">
-            -: Legend of Grades :-<br/>
-            S: 85% and above &nbsp; A: 75%–84% &nbsp; B: 65%–74% &nbsp; C: 55%–64% &nbsp; D: 50%–54% &nbsp; F: Below 50%
           </div>
 
         </div>
