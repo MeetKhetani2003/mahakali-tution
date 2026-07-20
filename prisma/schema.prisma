@@ -279,6 +279,7 @@ model CertificateRecord {
   studentName    String?
   courseId       String   @db.ObjectId
   marksheetId    String?  @db.ObjectId
+  studentPhotoId String?  @db.ObjectId
   serialNo       String
   registrationNo String
   duration       String

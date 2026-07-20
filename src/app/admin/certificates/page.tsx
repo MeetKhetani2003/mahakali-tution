@@ -35,8 +35,34 @@ export default function AdminCertificates() {
     grade: 'A',
     includeMarksheet: false,
     marksheetId: '',
-    emailToSend: ''
+    emailToSend: '',
+    studentPhotoId: ''
   });
+
+  const [uploadingImage, setUploadingImage] = useState(false);
+
+  const handleImageUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    if (!e.target.files || e.target.files.length === 0) return;
+    const file = e.target.files[0];
+    
+    setUploadingImage(true);
+    const formData = new FormData();
+    formData.append('file', file);
+
+    try {
+      const res = await fetch('/api/upload/gridfs', { method: 'POST', body: formData });
+      if (res.ok) {
+        const data = await res.json();
+        setNewCert(prev => ({ ...prev, studentPhotoId: data.id }));
+        toast({ title: 'Photo uploaded successfully' });
+      } else {
+        throw new Error('Upload failed');
+      }
+    } catch (err) {
+      toast({ title: 'Upload error', variant: 'destructive' });
+    }
+    setUploadingImage(false);
+  };
 
   const fetchData = async () => {
     setIsLoading(true);
@@ -440,6 +466,21 @@ export default function AdminCertificates() {
                   <p className="text-xs text-muted-foreground mt-1">Only showing marksheets that match the selected student and course.</p>
                 </div>
               )}
+            </div>
+
+            <div className="border border-border p-3 rounded-md bg-muted/20">
+              <label className="text-sm font-semibold mb-1 block">Student Photo (Optional - for CCC)</label>
+              <div className="flex items-center gap-4">
+                <input 
+                  type="file" 
+                  accept="image/*"
+                  onChange={handleImageUpload}
+                  disabled={uploadingImage}
+                />
+                {uploadingImage && <Loader2 className="w-4 h-4 animate-spin text-primary" />}
+                {newCert.studentPhotoId && <span className="text-xs text-green-600 font-semibold">✓ Photo Uploaded</span>}
+              </div>
+              <p className="text-xs text-muted-foreground mt-1">If you attach a marksheet with a photo, that photo will be used automatically.</p>
             </div>
 
             <div>

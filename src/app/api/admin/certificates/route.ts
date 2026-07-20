@@ -45,6 +45,7 @@ export async function POST(req: Request) {
         studentName: data.studentName,
         courseId: data.courseId,
         marksheetId: data.marksheetId || null,
+        studentPhotoId: data.studentPhotoId || null,
         serialNo: data.serialNo,
         registrationNo: data.registrationNo,
         duration: data.duration,
