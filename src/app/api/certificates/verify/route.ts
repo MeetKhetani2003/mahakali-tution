@@ -9,28 +9,41 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: 'Serial number is required' }, { status: 400 });
     }
 
-    const certificate = await (prisma as any).certificateRecord.findFirst({
+    let document = await (prisma as any).certificateRecord.findFirst({
       where: { serialNo },
       include: {
         user: true,
         course: true,
       }
     });
+    let type = 'certificate';
 
-    if (!certificate) {
-      return NextResponse.json({ error: 'Certificate not found. Please check the serial number.' }, { status: 404 });
+    if (!document) {
+      document = await (prisma as any).marksheet.findFirst({
+        where: { serialNo },
+        include: {
+          user: true,
+          course: true,
+        }
+      });
+      type = 'marksheet';
+    }
+
+    if (!document) {
+      return NextResponse.json({ error: 'Document not found. Please check the serial number.' }, { status: 404 });
     }
 
     return NextResponse.json({
       valid: true,
+      type,
       certificate: {
-        id: certificate.id,
-        studentName: certificate.studentName || certificate.user?.name,
-        courseName: certificate.course?.name,
-        issueDate: certificate.issueDate,
-        grade: certificate.grade,
-        serialNo: certificate.serialNo,
-        registrationNo: certificate.registrationNo
+        id: document.id,
+        studentName: document.studentName || document.user?.name,
+        courseName: document.course?.name,
+        issueDate: document.issueDate,
+        grade: document.grade,
+        serialNo: document.serialNo,
+        registrationNo: document.registrationNo
       }
     });
   } catch (error) {

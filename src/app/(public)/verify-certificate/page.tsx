@@ -33,7 +33,7 @@ export default function VerifyCertificatePage() {
         throw new Error(data.error || data.message || 'Verification failed');
       }
       
-      setResult(data.certificate);
+      setResult({ ...data.certificate, type: data.type });
     } catch (err: any) {
       setError(err.message);
     } finally {
@@ -45,8 +45,8 @@ export default function VerifyCertificatePage() {
     <div className="min-h-[80vh] py-16 px-4 bg-gray-50 flex items-center justify-center">
       <div className="max-w-xl w-full bg-white rounded-2xl shadow-xl overflow-hidden">
         <div className="bg-[#1a237e] p-8 text-center text-white">
-          <h1 className="text-3xl font-heading font-bold mb-2">Verify Certificate</h1>
-          <p className="text-blue-100">Enter the certificate serial number to verify authenticity.</p>
+          <h1 className="text-3xl font-heading font-bold mb-2">Verify Document</h1>
+          <p className="text-blue-100">Enter the certificate or marksheet serial number to verify authenticity.</p>
         </div>
         
         <div className="p-8">
@@ -75,7 +75,7 @@ export default function VerifyCertificatePage() {
             <div className="border border-green-200 bg-green-50 rounded-xl p-6">
               <div className="flex items-center gap-3 text-green-700 font-bold text-lg mb-6 border-b border-green-200 pb-4">
                 <CheckCircle className="w-6 h-6" />
-                Valid Certificate Found
+                Valid {result.type === 'marksheet' ? 'Marksheet' : 'Certificate'} Found
               </div>
               
               <div className="space-y-4">
@@ -99,10 +99,10 @@ export default function VerifyCertificatePage() {
 
               <div className="mt-8 text-center">
                 <Button 
-                  onClick={() => window.open(`/certificates/${result.id}/print`, '_blank')}
+                  onClick={() => window.open(`/${result.type}s/${result.id}/print`, '_blank')}
                   className="bg-green-600 hover:bg-green-700 w-full font-bold py-6 text-lg"
                 >
-                  View / Download Certificate
+                  View / Download {result.type === 'marksheet' ? 'Marksheet' : 'Certificate'}
                 </Button>
               </div>
             </div>
