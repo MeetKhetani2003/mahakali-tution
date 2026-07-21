@@ -119,7 +119,7 @@ export default function MarksheetPrintPage({ params }: { params: Promise<{ id: s
 
       <div
         ref={sheetRef}
-        className="bg-white relative shadow-2xl print:shadow-none"
+        className="bg-white relative shadow-2xl print:shadow-none overflow-hidden"
         style={{
           width: '794px',
           height: '1123px',
@@ -130,6 +130,14 @@ export default function MarksheetPrintPage({ params }: { params: Promise<{ id: s
           boxSizing: 'border-box'
         }}
       >
+        {/* Text Watermark Background */}
+        <div style={{
+          position: 'absolute', top: 0, left: 0, right: 0, bottom: 0,
+          zIndex: 0, pointerEvents: 'none',
+          backgroundImage: `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='340' height='25'%3E%3Ctext x='50%25' y='50%25' dominant-baseline='middle' text-anchor='middle' font-size='14' font-weight='bold' fill='rgba(0,0,0,0.05)' font-family='Arial'%3EMAHAKALI Education and Charitable Trust%3C/text%3E%3C/svg%3E")`,
+          backgroundRepeat: 'repeat',
+        }} />
+
         {/* Watermark Logo */}
         <div style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, display: 'flex', justifyContent: 'center', alignItems: 'center', pointerEvents: 'none', opacity: 0.05, zIndex: 1 }}>
           <img src="/logo.png" style={{ width: '600px', height: '600px', objectFit: 'contain' }} />

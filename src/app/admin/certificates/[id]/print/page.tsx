@@ -221,6 +221,14 @@ export default function CertificatePrintPage({ params }: { params: Promise<{ id:
         className="bg-white relative shadow-2xl print:shadow-none overflow-hidden"
         style={{ width: '210mm', minHeight: '297mm', padding: '12mm 14mm', fontFamily: '"Times New Roman", Times, serif' }}
       >
+        {/* Text Watermark Background */}
+        <div style={{
+          position: 'absolute', top: 0, left: 0, right: 0, bottom: 0,
+          zIndex: 0, pointerEvents: 'none',
+          backgroundImage: `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='340' height='25'%3E%3Ctext x='50%25' y='50%25' dominant-baseline='middle' text-anchor='middle' font-size='14' font-weight='bold' fill='rgba(0,0,0,0.05)' font-family='Arial'%3EMAHAKALI Education and Charitable Trust%3C/text%3E%3C/svg%3E")`,
+          backgroundRepeat: 'repeat',
+        }} />
+
         {/* Outer blue border */}
         <div className="absolute inset-3 border-[7px] border-[#1a237e] pointer-events-none z-0" />
         {/* Inner gold border */}
