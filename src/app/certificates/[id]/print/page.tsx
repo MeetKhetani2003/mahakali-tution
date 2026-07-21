@@ -159,10 +159,8 @@ export default function CertificatePrintPage({ params }: { params: Promise<{ id:
                   <div style={{ fontSize: '11px', color: '#111' }}>For Verification Contact us :8160536944,E-Mail:mahakalicomputer123@gmail.com</div>
                 </div>
 
-                <div style={{ width: '110px', height: '110px', backgroundColor: darkBlue, borderRadius: '50%', color: 'white', display: 'flex', flexDirection: 'column', justifyContent: 'center', alignItems: 'center', border: `3px solid ${gold}`, textAlign: 'center', marginTop: '10px' }}>
-                  <div style={{ fontSize: '9px', fontWeight: 'bold' }}>CERTIFIED</div>
-                  <div style={{ fontSize: '32px', fontWeight: 'bold', lineHeight: '1' }}>ISO</div>
-                  <div style={{ fontSize: '10px' }}>9001:2015</div>
+                <div style={{ width: '110px', height: '110px', display: 'flex', justifyContent: 'center', alignItems: 'center', marginTop: '10px' }}>
+                  <img src="/isologo.png" alt="ISO Logo" style={{ maxWidth: '100%', maxHeight: '100%', objectFit: 'contain' }} />
                 </div>
               </div>
 
@@ -323,10 +321,8 @@ export default function CertificatePrintPage({ params }: { params: Promise<{ id:
                   <div style={{ fontSize: '14px', color: '#111', fontWeight: 'bold', fontStyle: 'italic' }}>under the B.P.T.Act 29.1950 &amp; So .Act .21 1860 Vide Reg .No F/7177/B.K.Guj/7077)</div>
                 </div>
 
-                <div style={{ width: '140px', height: '140px', backgroundColor: darkBlue, borderRadius: '50%', color: 'white', display: 'flex', flexDirection: 'column', justifyContent: 'center', alignItems: 'center', border: `4px solid ${gold}`, textAlign: 'center' }}>
-                  <div style={{ fontSize: '12px', fontWeight: 'bold' }}>CERTIFIED</div>
-                  <div style={{ fontSize: '42px', fontWeight: 'bold', lineHeight: '1' }}>ISO</div>
-                  <div style={{ fontSize: '13px' }}>9001:2015</div>
+                <div style={{ width: '140px', height: '140px', display: 'flex', justifyContent: 'center', alignItems: 'center' }}>
+                  <img src="/isologo.png" alt="ISO Logo" style={{ maxWidth: '100%', maxHeight: '100%', objectFit: 'contain' }} />
                 </div>
               </div>
 

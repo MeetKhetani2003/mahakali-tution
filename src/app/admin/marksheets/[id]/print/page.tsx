@@ -161,21 +161,8 @@ export default function MarksheetPrintPage({ params }: { params: Promise<{ id: s
             </div>
 
             {/* ISO Logo Right */}
-            <div style={{ width: '130px', display: 'flex', justifyContent: 'center' }}>
-              <svg width="100" height="100" viewBox="0 0 88 88" xmlns="http://www.w3.org/2000/svg">
-                <defs>
-                  <path id="isoTop" d="M 44 44 m -34,0 a 34,34 0 1,1 68,0" />
-                  <path id="isoBot" d="M 44 44 m -34,0 a 34,34 0 0,0 68,0" />
-                </defs>
-                <circle cx="44" cy="44" r="42" fill="#1a237e" stroke="#1a237e" strokeWidth="2" />
-                <circle cx="44" cy="44" r="36" fill="none" stroke="#fff" strokeWidth="1" />
-                <circle cx="44" cy="44" r="28" fill="white" />
-                <text x="44" y="29" textAnchor="middle" fill="#1a237e" fontSize="6.5" fontWeight="bold">CERTIFIED</text>
-                <text x="44" y="43" textAnchor="middle" fill="#1a237e" fontSize="18" fontWeight="bold">ISO</text>
-                <text x="44" y="54" textAnchor="middle" fill="#1a237e" fontSize="8" fontWeight="bold">9001:2015</text>
-                <text fontSize="5.5" fontWeight="bold" fill="white" letterSpacing="0.5"><textPath href="#isoTop" startOffset="12%">QUALITY MANAGEMENT</textPath></text>
-                <text fontSize="5.5" fontWeight="bold" fill="white"><textPath href="#isoBot" startOffset="15%">SYSTEM CERTIFIED</textPath></text>
-              </svg>
+            <div style={{ width: '130px', display: 'flex', justifyContent: 'center', alignItems: 'center' }}>
+              <img src="/isologo.png" alt="ISO Logo" style={{ maxWidth: '100px', maxHeight: '100px', objectFit: 'contain' }} />
             </div>
           </div>
 
@@ -357,8 +344,10 @@ export default function MarksheetPrintPage({ params }: { params: Promise<{ id: s
 
               {/* Right Signature */}
               <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
-                {/* Spacer for signature */}
-                <div style={{ height: '40px' }}></div>
+                {/* Signature Image */}
+                <div style={{ height: '110px', width: '180px', display: 'flex', alignItems: 'flex-end', justifyContent: 'center' }}>
+                  <img src="/Authorizesign.png" alt="Signature" style={{ maxHeight: '100%', maxWidth: '100%', objectFit: 'contain' }} />
+                </div>
                 <div style={{ fontWeight: 'bold', fontSize: '11px', color: '#111' }}>Authorised Signatory</div>
               </div>
             </div>

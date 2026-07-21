@@ -37,28 +37,9 @@ function CCCSeal() {
 // ISO 9001:2015 Badge
 function ISOBadge() {
   return (
-    <svg width="88" height="88" viewBox="0 0 88 88" xmlns="http://www.w3.org/2000/svg">
-      <defs>
-        <path id="isoTopArc" d="M 44 44 m -34,0 a 34,34 0 1,1 68,0" />
-        <path id="isoBottomArc" d="M 44 44 m -34,0 a 34,34 0 0,0 68,0" />
-      </defs>
-      <circle cx="44" cy="44" r="42" fill="#1a237e" stroke="#D4AF37" strokeWidth="2" />
-      <circle cx="44" cy="44" r="36" fill="none" stroke="#D4AF37" strokeWidth="1" />
-      <circle cx="44" cy="44" r="28" fill="white" />
-      {/* CERTIFIED text at top inside */}
-      <text x="44" y="29" textAnchor="middle" fill="#1a237e" fontSize="6.5" fontWeight="bold" fontFamily="Arial">CERTIFIED</text>
-      {/* ISO big text */}
-      <text x="44" y="43" textAnchor="middle" fill="#1a237e" fontSize="18" fontWeight="bold" fontFamily="Arial">ISO</text>
-      {/* 9001:2015 */}
-      <text x="44" y="54" textAnchor="middle" fill="#1a237e" fontSize="8" fontWeight="bold" fontFamily="Arial">9001:2015</text>
-      {/* Arc text */}
-      <text fontSize="5.5" fontWeight="bold" fill="white" fontFamily="Arial" letterSpacing="0.5">
-        <textPath href="#isoTopArc" startOffset="12%">QUALITY MANAGEMENT</textPath>
-      </text>
-      <text fontSize="5.5" fontWeight="bold" fill="white" fontFamily="Arial">
-        <textPath href="#isoBottomArc" startOffset="15%">SYSTEM CERTIFIED</textPath>
-      </text>
-    </svg>
+    <div style={{ width: '88px', height: '88px', display: 'flex', justifyContent: 'center', alignItems: 'center' }}>
+      <img src="/isologo.png" alt="ISO Logo" style={{ maxWidth: '100%', maxHeight: '100%', objectFit: 'contain' }} />
+    </div>
   );
 }
 
