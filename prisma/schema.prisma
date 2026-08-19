@@ -129,6 +129,7 @@ model Exam {
   title        String
   scheduledDate DateTime
   durationMins Int          @default(60)
+  status       String       @default("upcoming") // upcoming, active, completed, results_declared
   courseId     String       @db.ObjectId
   
   course       Course       @relation(fields: [courseId], references: [id], onDelete: Cascade)

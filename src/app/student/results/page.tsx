@@ -1,18 +1,34 @@
 "use client";
 
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { useAuth } from '@/contexts/AuthContext';
-import { useListResults } from '@/lib/api-mock';
-import { Loader2, Award, Trophy, Target } from 'lucide-react';
+import { Loader2, Award, Trophy, Target, ArrowRight } from 'lucide-react';
 import { Progress } from '@/components/ui/progress';
+import { Button } from '@/components/ui/button';
+import Link from 'next/link';
 
 export default function StudentResults() {
   const { user } = useAuth();
-  const { data: resultsData, isLoading } = useListResults({ studentId: user?.id });
+  const [results, setResults] = useState<any[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
+
+  useEffect(() => {
+    const fetchResults = async () => {
+      try {
+        const res = await fetch('/api/student/results');
+        if (res.ok) {
+          const data = await res.json();
+          setResults(data);
+        }
+      } catch (err) {
+        console.error(err);
+      }
+      setIsLoading(false);
+    };
+    fetchResults();
+  }, []);
 
   if (isLoading) return <div className="flex justify-center p-12"><Loader2 className="w-8 h-8 animate-spin text-primary" /></div>;
-
-  const results = resultsData || [];
 
   return (
     <div className="space-y-6">
@@ -55,14 +71,9 @@ export default function StudentResults() {
                   </div>
                 </div>
 
-                <div className="space-y-2">
                   <div className="flex justify-between text-sm">
-                    <span className="text-muted-foreground">Correct Answers</span>
-                    <span className="font-semibold text-green-600">{res.correctAnswers || 0}</span>
-                  </div>
-                  <div className="flex justify-between text-sm">
-                    <span className="text-muted-foreground">Wrong Answers</span>
-                    <span className="font-semibold text-red-600">{res.wrongAnswers || 0}</span>
+                    <span className="text-muted-foreground">Submitted On</span>
+                    <span className="font-semibold text-foreground">{new Date(res.submittedAt).toLocaleDateString()}</span>
                   </div>
                   {res.rank && (
                     <div className="flex justify-between text-sm mt-4 pt-4 border-t border-border">
@@ -70,8 +81,14 @@ export default function StudentResults() {
                       <span className="font-bold text-lg text-foreground">#{res.rank}</span>
                     </div>
                   )}
+                  <div className="pt-4 mt-4 border-t">
+                    <Link href={`/student/results/${res.id}`}>
+                      <Button variant="outline" className="w-full">
+                        View Detailed Answers <ArrowRight className="w-4 h-4 ml-2" />
+                      </Button>
+                    </Link>
+                  </div>
                 </div>
-              </div>
             </div>
           ))}
         </div>

@@ -6,12 +6,21 @@ import { Loader2, ArrowLeft, User as UserIcon, BookOpen, FileText, Calendar } fr
 import { Button } from '@/components/ui/button';
 import Link from 'next/link';
 import { format } from 'date-fns';
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { useToast } from '@/hooks/use-toast';
+import { Plus } from 'lucide-react';
 
 export default function StudentDetails() {
   const { id } = useParams();
   const router = useRouter();
   const [student, setStudent] = useState<any>(null);
   const [isLoading, setIsLoading] = useState(true);
+  const [courses, setCourses] = useState<any[]>([]);
+  const [selectedCourseId, setSelectedCourseId] = useState('');
+  const [isEnrolling, setIsEnrolling] = useState(false);
+  const [isEnrollModalOpen, setIsEnrollModalOpen] = useState(false);
+  const { toast } = useToast();
 
   useEffect(() => {
     fetch(`/api/students/${id}`)
@@ -23,7 +32,37 @@ export default function StudentDetails() {
         setIsLoading(false);
       })
       .catch(() => setIsLoading(false));
+
+    fetch('/api/courses')
+      .then(res => res.json())
+      .then(data => {
+        if (!data.error) setCourses(data);
+      })
+      .catch(console.error);
   }, [id]);
+
+  const handleEnroll = async () => {
+    if (!selectedCourseId) return;
+    setIsEnrolling(true);
+    try {
+      const res = await fetch(`/api/students/${id}/enroll`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ courseId: selectedCourseId })
+      });
+      const data = await res.json();
+      if (res.ok) {
+        toast({ title: 'Student enrolled successfully!' });
+        setStudent({ ...student, enrollments: [...(student.enrollments || []), data] });
+        setIsEnrollModalOpen(false);
+      } else {
+        toast({ title: data.error || 'Failed to enroll', variant: 'destructive' });
+      }
+    } catch (error) {
+      toast({ title: 'An error occurred', variant: 'destructive' });
+    }
+    setIsEnrolling(false);
+  };
 
   if (isLoading) {
     return <div className="flex justify-center p-20"><Loader2 className="w-10 h-10 animate-spin text-primary" /></div>;
@@ -77,9 +116,14 @@ export default function StudentDetails() {
           
           {/* Enrolled Courses */}
           <div className="bg-white rounded-xl shadow-sm border border-border overflow-hidden">
-            <div className="bg-muted/50 p-4 border-b border-border flex items-center gap-2">
-              <BookOpen className="w-5 h-5 text-primary" />
-              <h3 className="font-bold text-lg">Enrolled Courses</h3>
+            <div className="bg-muted/50 p-4 border-b border-border flex items-center justify-between">
+              <div className="flex items-center gap-2">
+                <BookOpen className="w-5 h-5 text-primary" />
+                <h3 className="font-bold text-lg">Enrolled Courses</h3>
+              </div>
+              <Button size="sm" onClick={() => setIsEnrollModalOpen(true)}>
+                <Plus className="w-4 h-4 mr-1" /> Enroll
+              </Button>
             </div>
             <div className="p-4">
               {student.enrollments && student.enrollments.length > 0 ? (
@@ -150,6 +194,36 @@ export default function StudentDetails() {
 
         </div>
       </div>
+
+      <Dialog open={isEnrollModalOpen} onOpenChange={setIsEnrollModalOpen}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Enroll Student in Course</DialogTitle>
+          </DialogHeader>
+          <div className="space-y-4 pt-4">
+            <div>
+              <label className="text-sm font-medium mb-1 block">Select Course</label>
+              <Select value={selectedCourseId} onValueChange={setSelectedCourseId}>
+                <SelectTrigger>
+                  <SelectValue placeholder="Choose a course..." />
+                </SelectTrigger>
+                <SelectContent>
+                  {courses.map(course => (
+                    <SelectItem key={course.id} value={course.id}>{course.name}</SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+            <div className="flex justify-end gap-2 pt-4">
+              <Button variant="outline" onClick={() => setIsEnrollModalOpen(false)}>Cancel</Button>
+              <Button onClick={handleEnroll} disabled={!selectedCourseId || isEnrolling}>
+                {isEnrolling ? <Loader2 className="w-4 h-4 animate-spin mr-2" /> : null}
+                Enroll Student
+              </Button>
+            </div>
+          </div>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

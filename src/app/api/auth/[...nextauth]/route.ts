@@ -32,6 +32,15 @@ export const authOptions = {
             role: 'admin',
           };
         }
+
+        if (credentials.email === 'student' && credentials.password === 'student') {
+          return {
+            id: 'test-student-id',
+            name: 'Test Student',
+            email: 'test@student.com',
+            role: 'student',
+          };
+        }
         
         return null;
       },
@@ -49,6 +58,20 @@ export const authOptions = {
         // Auto-enroll if they have approved admissions but weren't signed up yet
         if (user.email && user.id !== 'admin-static-id') {
           try {
+            if (user.id === 'test-student-id') {
+              const firstCourse = await prisma.course.findFirst();
+              if (firstCourse) {
+                const existing = await prisma.enrollment.findUnique({
+                  where: { userId_courseId: { userId: user.id, courseId: firstCourse.id } }
+                });
+                if (!existing) {
+                  await prisma.enrollment.create({
+                    data: { userId: user.id, courseId: firstCourse.id }
+                  });
+                }
+              }
+            }
+
             const admissions = await prisma.admission.findMany({
               where: { email: user.email, status: 'enrolled', courseId: { not: null } }
             });

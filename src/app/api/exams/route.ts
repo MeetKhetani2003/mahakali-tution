@@ -3,6 +3,8 @@ import { prisma } from '@/lib/prisma';
 import { getServerSession } from 'next-auth';
 import { authOptions } from '../auth/[...nextauth]/route';
 
+export const dynamic = 'force-dynamic';
+
 export async function GET(req: Request) {
   try {
     const session = await getServerSession(authOptions);
@@ -27,11 +29,31 @@ export async function GET(req: Request) {
       if (!courseId) {
         whereClause.courseId = { in: allowedCourseIds };
       }
+    } else if ((session.user as any).role === 'student') {
+      const enrollments = await prisma.enrollment.findMany({
+        where: { userId: (session.user as any).id },
+        select: { courseId: true }
+      });
+      const enrolledCourseIds = enrollments.map(e => e.courseId);
+
+      if (courseId && !enrolledCourseIds.includes(courseId)) {
+        return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
+      }
+      if (!courseId) {
+        whereClause.courseId = { in: enrolledCourseIds };
+      }
     }
 
     const exams = await prisma.exam.findMany({
       where: whereClause,
-      include: { course: true, _count: { select: { questions: true, results: true } } },
+      include: { 
+        course: true, 
+        _count: { select: { questions: true, results: true } },
+        results: (session.user as any).role === 'student' ? {
+          where: { userId: (session.user as any).id },
+          select: { id: true }
+        } : false
+      },
       orderBy: { scheduledDate: 'desc' }
     });
 

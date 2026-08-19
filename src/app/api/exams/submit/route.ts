@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { getServerSession } from 'next-auth';
-import { authOptions } from '../../auth/[...nextauth]/route';
+import { authOptions } from '@/app/api/auth/[...nextauth]/route';
 
 export async function POST(req: Request) {
   try {
@@ -33,6 +33,13 @@ export async function POST(req: Request) {
     });
 
     if (!exam) return NextResponse.json({ error: 'Exam not found' }, { status: 404 });
+    if (exam.status !== 'active') return NextResponse.json({ error: 'Exam is not currently active.' }, { status: 403 });
+
+    const now = new Date().getTime();
+    const examEndTime = new Date(exam.scheduledDate).getTime() + exam.durationMins * 60000;
+    if (now > examEndTime) {
+      return NextResponse.json({ error: 'Exam has expired.' }, { status: 403 });
+    }
 
     let score = 0;
     let totalMarks = 0;
@@ -58,7 +65,7 @@ export async function POST(req: Request) {
       }
     });
 
-    return NextResponse.json({ success: true, score, totalMarks });
+    return NextResponse.json({ success: true, message: 'Exam submitted successfully.' });
   } catch (error) {
     console.error('Failed to submit exam:', error);
     return NextResponse.json({ error: 'Failed to submit exam' }, { status: 500 });

@@ -49,8 +49,7 @@ export default function StudentExams() {
         body: JSON.stringify({ answers })
       });
       if (res.ok) {
-        const result = await res.json();
-        toast({ title: `Exam submitted! Score: ${result.score}/${result.totalMarks}` });
+        toast({ title: 'Exam submitted successfully!' });
         setActiveExam(null);
         fetchExams();
       } else {
@@ -126,7 +125,12 @@ export default function StudentExams() {
         ) : exams.length === 0 ? (
           <div className="col-span-full text-center text-muted-foreground py-12 bg-white rounded-xl border">No exams currently scheduled.</div>
         ) : (
-          exams.map(e => (
+          exams.map(e => {
+            const now = new Date().getTime();
+            const examEndTime = new Date(e.scheduledDate).getTime() + e.durationMins * 60000;
+            const isExpired = now > examEndTime;
+
+            return (
             <div key={e.id} className="bg-white rounded-xl shadow-sm border border-border p-6 flex flex-col">
               <div className="flex-1">
                 <div className="text-xs font-bold text-orange-600 mb-2">{e.course?.name}</div>
@@ -135,16 +139,23 @@ export default function StudentExams() {
                 <p className="text-sm font-semibold">Scheduled: {new Date(e.scheduledDate).toLocaleString()}</p>
               </div>
               <div className="mt-6 pt-4 border-t">
-                {e._count?.results > 0 ? (
-                  <Button disabled variant="outline" className="w-full text-green-600 border-green-200 bg-green-50">Already Completed</Button>
-                ) : (
+                {e.results?.length > 0 ? (
+                  <Button disabled variant="outline" className="w-full text-green-600 border-green-200 bg-green-50">Already Submitted</Button>
+                ) : isExpired ? (
+                  <Button disabled variant="outline" className="w-full text-red-600 border-red-200 bg-red-50">Expired</Button>
+                ) : e.status === 'active' ? (
                   <Button onClick={() => startExam(e.id)} className="w-full">
                     <PlayCircle className="w-4 h-4 mr-2" /> Start Exam
+                  </Button>
+                ) : (
+                  <Button disabled variant="outline" className="w-full text-gray-500 bg-gray-50">
+                    {e.status === 'upcoming' ? 'Upcoming' : e.status === 'completed' ? 'Completed' : 'Results Declared'}
                   </Button>
                 )}
               </div>
             </div>
-          ))
+            );
+          })
         )}
       </div>
     </div>
